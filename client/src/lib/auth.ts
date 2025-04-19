@@ -1,9 +1,16 @@
 import { createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, updateProfile, User } from "firebase/auth";
 import { auth } from "./firebase";
 import { apiRequest } from "./queryClient";
+import { createUserProfile, UserProfile } from "./firestore";
 
 export const registerUser = async (email: string, password: string, fullName: string) => {
   try {
+    // Check if Firebase is available
+    if (!auth) {
+      console.error("Firebase Auth is not initialized properly");
+      throw new Error("Authentication service is not available");
+    }
+    
     const userCredential = await createUserWithEmailAndPassword(auth, email, password);
     
     // Update the user's display name
@@ -12,12 +19,33 @@ export const registerUser = async (email: string, password: string, fullName: st
         displayName: fullName
       });
       
-      // Save user to our backend
-      await apiRequest("POST", "/api/users", {
-        uid: userCredential.user.uid,
-        email: userCredential.user.email,
-        fullName
-      });
+      // Create user profile in Firestore
+      try {
+        const userProfile: UserProfile = {
+          uid: userCredential.user.uid,
+          displayName: fullName,
+          email: email,
+          role: 'caregiver', // Default role
+          photoURL: userCredential.user.photoURL || undefined
+        };
+        
+        await createUserProfile(userProfile);
+      } catch (firestoreError) {
+        console.error("Error creating user profile in Firestore:", firestoreError);
+        // Continue registration even if Firestore profile creation fails
+      }
+      
+      // Save user to our backend (optional if using Firestore)
+      try {
+        await apiRequest("POST", "/api/users", {
+          uid: userCredential.user.uid,
+          email: userCredential.user.email,
+          fullName
+        });
+      } catch (apiError) {
+        console.error("Error saving user to backend:", apiError);
+        // Continue registration even if API request fails
+      }
     }
     
     return userCredential.user;
@@ -29,7 +57,17 @@ export const registerUser = async (email: string, password: string, fullName: st
 
 export const loginUser = async (email: string, password: string) => {
   try {
+    // Check if Firebase is available
+    if (!auth) {
+      console.error("Firebase Auth is not initialized properly");
+      throw new Error("Authentication service is not available");
+    }
+    
     const userCredential = await signInWithEmailAndPassword(auth, email, password);
+    
+    // No additional Firestore operations needed on login since we'll
+    // fetch user profile data as needed in the application
+    
     return userCredential.user;
   } catch (error) {
     console.error("Login error:", error);
@@ -39,6 +77,12 @@ export const loginUser = async (email: string, password: string) => {
 
 export const logoutUser = async () => {
   try {
+    // Check if Firebase is available
+    if (!auth) {
+      console.error("Firebase Auth is not initialized properly");
+      throw new Error("Authentication service is not available");
+    }
+    
     await signOut(auth);
   } catch (error) {
     console.error("Logout error:", error);
@@ -47,5 +91,11 @@ export const logoutUser = async () => {
 };
 
 export const getCurrentUser = (): User | null => {
+  // Check if Firebase is available
+  if (!auth) {
+    console.error("Firebase Auth is not initialized properly");
+    return null;
+  }
+  
   return auth.currentUser;
 };
