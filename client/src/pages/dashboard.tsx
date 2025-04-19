@@ -4,7 +4,9 @@ import {
   CalendarIcon,
   PlusIcon,
   BarChart3Icon,
-  BookOpenIcon
+  BookOpenIcon,
+  X as XIcon,
+  Check as CheckIcon,
 } from "lucide-react";
 import { 
   Card, 
@@ -25,15 +27,89 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { Textarea } from "@/components/ui/textarea";
 import { logoutUser } from "@/lib/auth";
 import { useToast } from "@/hooks/use-toast";
 import { useLocation } from "wouter";
+import { useTasks } from "@/services/taskService";
+import { useNotes } from "@/services/noteService";
+import { useUserProfile } from "@/services/profileService";
+import { format } from "date-fns";
 
 const Dashboard = () => {
   const { currentUser } = useAuth();
   const { toast } = useToast();
   const [, navigate] = useLocation();
   const [userMenuOpen, setUserMenuOpen] = useState(false);
+  
+  // Tasks state and handlers
+  const { tasks, loading: tasksLoading, error: tasksError, toggleTaskCompletion } = useTasks();
+  const [addingTask, setAddingTask] = useState(false);
+  const [newTaskTitle, setNewTaskTitle] = useState("");
+  const [newTaskPriority, setNewTaskPriority] = useState<"high" | "medium" | "low">("medium");
+  
+  // Notes state and handlers
+  const { notes, loading: notesLoading, error: notesError, addNote } = useNotes();
+  const [newNote, setNewNote] = useState("");
+  const [submitting, setSubmitting] = useState(false);
+  
+  // Task handlers
+  const handleToggleTask = async (taskId: string, completed: boolean) => {
+    await toggleTaskCompletion(taskId, !completed);
+  };
+  
+  // Note handlers
+  const handleAddNote = async () => {
+    if (!newNote.trim()) return;
+    
+    setSubmitting(true);
+    try {
+      await addNote(newNote);
+      setNewNote("");
+      toast({
+        title: "Note added",
+        description: "Your note has been shared with the family",
+      });
+    } catch (error) {
+      toast({
+        title: "Error",
+        description: "Failed to add note. Please try again.",
+        variant: "destructive",
+      });
+    } finally {
+      setSubmitting(false);
+    }
+  };
+  
+  // Function to get initials from name
+  const getInitials = (name: string) => {
+    return name
+      .split(' ')
+      .map(part => part[0])
+      .join('')
+      .toUpperCase();
+  };
+  
+  // Function to format date for notes
+  const formatDate = (timestamp: any) => {
+    if (!timestamp) return 'Unknown date';
+    
+    const date = timestamp instanceof Date 
+      ? timestamp 
+      : timestamp.toDate ? timestamp.toDate() : new Date(timestamp);
+    
+    const now = new Date();
+    const yesterday = new Date(now);
+    yesterday.setDate(yesterday.getDate() - 1);
+    
+    if (date.toDateString() === now.toDateString()) {
+      return `Today, ${format(date, 'h:mm a')}`;
+    } else if (date.toDateString() === yesterday.toDateString()) {
+      return `Yesterday, ${format(date, 'h:mm a')}`;
+    } else {
+      return format(date, 'MMM d, h:mm a');
+    }
+  };
 
   const handleLogout = async () => {
     try {
@@ -203,82 +279,127 @@ const Dashboard = () => {
               <CardTitle className="text-lg font-medium">Daily Care Tasks</CardTitle>
             </CardHeader>
             <CardContent>
-              <div className="space-y-4">
-                {/* Task 1 */}
-                <div className="bg-gray-50 p-3 rounded-md">
-                  <div className="flex items-start">
-                    <Checkbox id="task1" className="mt-1" />
-                    <div className="ml-3 flex-1">
-                      <label htmlFor="task1" className="text-sm font-medium text-gray-900">Morning Medication</label>
-                      <p className="text-xs text-gray-500">8:00 AM - Blood pressure pills, vitamin D</p>
-                    </div>
-                    <span className="inline-flex items-center rounded-full bg-green-100 px-2.5 py-0.5 text-xs font-medium text-green-800">
-                      High Priority
-                    </span>
-                  </div>
+              {tasksLoading ? (
+                <div className="flex justify-center items-center py-6">
+                  <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
                 </div>
-                
-                {/* Task 2 */}
-                <div className="bg-gray-50 p-3 rounded-md">
-                  <div className="flex items-start">
-                    <Checkbox id="task2" className="mt-1" />
-                    <div className="ml-3 flex-1">
-                      <label htmlFor="task2" className="text-sm font-medium text-gray-900">Light Exercise</label>
-                      <p className="text-xs text-gray-500">10:00 AM - 15 minute walk in the garden</p>
-                    </div>
-                    <span className="inline-flex items-center rounded-full bg-blue-100 px-2.5 py-0.5 text-xs font-medium text-blue-800">
-                      Medium
-                    </span>
-                  </div>
+              ) : tasksError ? (
+                <div className="text-center py-4 text-red-500">
+                  <p>{tasksError}</p>
+                  <Button variant="outline" size="sm" className="mt-2">
+                    Retry
+                  </Button>
                 </div>
-                
-                {/* Task 3 */}
-                <div className="bg-gray-50 p-3 rounded-md">
-                  <div className="flex items-start">
-                    <Checkbox id="task3" className="mt-1" />
-                    <div className="ml-3 flex-1">
-                      <label htmlFor="task3" className="text-sm font-medium text-gray-900">Afternoon Medication</label>
-                      <p className="text-xs text-gray-500">2:00 PM - Pain reliever, anti-inflammatory</p>
-                    </div>
-                    <span className="inline-flex items-center rounded-full bg-green-100 px-2.5 py-0.5 text-xs font-medium text-green-800">
-                      High Priority
-                    </span>
+              ) : (
+                <>
+                  <div className="space-y-4">
+                    {tasks.length === 0 ? (
+                      <div className="text-center py-6 text-gray-500">
+                        <p>No care tasks added yet.</p>
+                      </div>
+                    ) : (
+                      tasks.map((task) => (
+                        <div key={task.id} className="bg-gray-50 p-3 rounded-md">
+                          <div className="flex items-start">
+                            <Checkbox 
+                              id={`task-${task.id}`} 
+                              className="mt-1"
+                              checked={task.completed}
+                              onCheckedChange={() => handleToggleTask(task.id!, task.completed)}
+                            />
+                            <div className="ml-3 flex-1">
+                              <label 
+                                htmlFor={`task-${task.id}`} 
+                                className={`text-sm font-medium ${task.completed ? 'text-gray-500 line-through' : 'text-gray-900'}`}
+                              >
+                                {task.title}
+                              </label>
+                              {task.description && (
+                                <p className="text-xs text-gray-500">
+                                  {task.date && format(task.date.toDate(), "h:mm a")} - {task.description}
+                                </p>
+                              )}
+                            </div>
+                            <span className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium
+                              ${task.priority === 'high' ? 'bg-green-100 text-green-800' : 
+                                task.priority === 'medium' ? 'bg-blue-100 text-blue-800' : 
+                                'bg-yellow-100 text-yellow-800'}`}>
+                              {task.priority === 'high' ? 'High Priority' : 
+                                task.priority === 'medium' ? 'Medium' : 'Low'}
+                            </span>
+                          </div>
+                        </div>
+                      ))
+                    )}
+                    
+                    {/* Add Task Form */}
+                    {addingTask && (
+                      <div className="border border-gray-200 rounded-md p-3 bg-white">
+                        <h4 className="text-sm font-medium mb-2">Add New Task</h4>
+                        <div className="space-y-3">
+                          <div>
+                            <label htmlFor="task-title" className="block text-xs text-gray-700 mb-1">
+                              Task Title
+                            </label>
+                            <input
+                              type="text"
+                              id="task-title"
+                              className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
+                              value={newTaskTitle}
+                              onChange={e => setNewTaskTitle(e.target.value)}
+                              placeholder="Enter task title"
+                            />
+                          </div>
+                          <div>
+                            <label htmlFor="task-priority" className="block text-xs text-gray-700 mb-1">
+                              Priority
+                            </label>
+                            <select
+                              id="task-priority"
+                              className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
+                              value={newTaskPriority}
+                              onChange={e => setNewTaskPriority(e.target.value as any)}
+                            >
+                              <option value="high">High</option>
+                              <option value="medium">Medium</option>
+                              <option value="low">Low</option>
+                            </select>
+                          </div>
+                          <div className="flex space-x-2">
+                            <Button 
+                              size="sm" 
+                              variant="default"
+                              className="w-full"
+                              disabled={!newTaskTitle.trim()}
+                            >
+                              Save Task
+                            </Button>
+                            <Button 
+                              size="sm" 
+                              variant="outline"
+                              className="w-full"
+                              onClick={() => setAddingTask(false)}
+                            >
+                              Cancel
+                            </Button>
+                          </div>
+                        </div>
+                      </div>
+                    )}
                   </div>
-                </div>
-                
-                {/* Task 4 */}
-                <div className="bg-gray-50 p-3 rounded-md">
-                  <div className="flex items-start">
-                    <Checkbox id="task4" className="mt-1" />
-                    <div className="ml-3 flex-1">
-                      <label htmlFor="task4" className="text-sm font-medium text-gray-900">Evening Medication</label>
-                      <p className="text-xs text-gray-500">8:00 PM - Sleep aid, heart medication</p>
-                    </div>
-                    <span className="inline-flex items-center rounded-full bg-green-100 px-2.5 py-0.5 text-xs font-medium text-green-800">
-                      High Priority
-                    </span>
-                  </div>
-                </div>
-                
-                {/* Task 5 */}
-                <div className="bg-gray-50 p-3 rounded-md">
-                  <div className="flex items-start">
-                    <Checkbox id="task5" className="mt-1" />
-                    <div className="ml-3 flex-1">
-                      <label htmlFor="task5" className="text-sm font-medium text-gray-900">Hydration Check</label>
-                      <p className="text-xs text-gray-500">Throughout day - Ensure 8 glasses of water</p>
-                    </div>
-                    <span className="inline-flex items-center rounded-full bg-yellow-100 px-2.5 py-0.5 text-xs font-medium text-yellow-800">
-                      Low
-                    </span>
-                  </div>
-                </div>
-              </div>
-              
-              <Button variant="outline" className="mt-4 w-full">
-                <PlusIcon className="mr-2 h-4 w-4" />
-                Add Care Task
-              </Button>
+                  
+                  {!addingTask && (
+                    <Button 
+                      variant="outline" 
+                      className="mt-4 w-full"
+                      onClick={() => setAddingTask(true)}
+                    >
+                      <PlusIcon className="mr-2 h-4 w-4" />
+                      Add Care Task
+                    </Button>
+                  )}
+                </>
+              )}
             </CardContent>
           </Card>
           
@@ -288,76 +409,84 @@ const Dashboard = () => {
               <CardTitle className="text-lg font-medium">Family Notes & Updates</CardTitle>
             </CardHeader>
             <CardContent>
-              <div className="space-y-4">
-                {/* Note 1 */}
-                <div className="bg-gray-50 p-3 rounded-md">
-                  <div className="flex items-start">
-                    <div className="mr-3 flex-shrink-0">
-                      <Avatar className="h-8 w-8">
-                        <AvatarFallback className="bg-primary text-white">JS</AvatarFallback>
-                      </Avatar>
-                    </div>
-                    <div>
-                      <p className="text-sm font-medium text-gray-900">James Smith</p>
-                      <p className="text-xs text-gray-500">Today, 9:32 AM</p>
-                      <p className="mt-1 text-sm text-gray-700">
-                        Mom seemed to enjoy the music therapy session yesterday. Let's continue with it next week.
-                      </p>
+              {notesLoading ? (
+                <div className="flex justify-center items-center py-6">
+                  <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
+                </div>
+              ) : notesError ? (
+                <div className="text-center py-4 text-red-500">
+                  <p>{notesError}</p>
+                  <Button variant="outline" size="sm" className="mt-2">
+                    Retry
+                  </Button>
+                </div>
+              ) : (
+                <>
+                  <div className="space-y-4">
+                    {notes.length === 0 ? (
+                      <div className="text-center py-6 text-gray-500">
+                        <p>No family notes added yet.</p>
+                      </div>
+                    ) : (
+                      notes.map((note) => (
+                        <div key={note.id} className="bg-gray-50 p-3 rounded-md">
+                          <div className="flex items-start">
+                            <div className="mr-3 flex-shrink-0">
+                              <Avatar className="h-8 w-8">
+                                <AvatarFallback 
+                                  className={`bg-${note.uid.charCodeAt(0) % 5 === 0 ? 'primary' : 
+                                             note.uid.charCodeAt(0) % 4 === 0 ? 'purple-500' : 
+                                             note.uid.charCodeAt(0) % 3 === 0 ? 'blue-500' : 
+                                             note.uid.charCodeAt(0) % 2 === 0 ? 'green-500' : 
+                                             'red-500'} text-white`}
+                                >
+                                  {getInitials(note.authorName)}
+                                </AvatarFallback>
+                              </Avatar>
+                            </div>
+                            <div>
+                              <p className="text-sm font-medium text-gray-900">{note.authorName}</p>
+                              <p className="text-xs text-gray-500">{formatDate(note.createdAt)}</p>
+                              <p className="mt-1 text-sm text-gray-700">
+                                {note.content}
+                              </p>
+                            </div>
+                          </div>
+                        </div>
+                      ))
+                    )}
+                  </div>
+                  
+                  <div className="mt-4">
+                    <div className="rounded-md border border-gray-200 focus-within:border-primary focus-within:ring-1 focus-within:ring-primary">
+                      <textarea 
+                        rows={3} 
+                        className="block w-full resize-none border-0 bg-transparent py-2 px-3 text-gray-900 placeholder:text-gray-400 focus:outline-none focus:ring-0 sm:text-sm" 
+                        placeholder="Add a note for the family..."
+                        value={newNote}
+                        onChange={(e) => setNewNote(e.target.value)}
+                        disabled={submitting}
+                      ></textarea>
+                      <div className="flex items-center justify-end p-2 border-t border-gray-200">
+                        <Button 
+                          size="sm"
+                          disabled={!newNote.trim() || submitting}
+                          onClick={handleAddNote}
+                        >
+                          {submitting ? (
+                            <>
+                              <div className="mr-2 h-4 w-4 animate-spin rounded-full border-2 border-b-transparent"></div>
+                              Posting...
+                            </>
+                          ) : (
+                            "Post Note"
+                          )}
+                        </Button>
+                      </div>
                     </div>
                   </div>
-                </div>
-                
-                {/* Note 2 */}
-                <div className="bg-gray-50 p-3 rounded-md">
-                  <div className="flex items-start">
-                    <div className="mr-3 flex-shrink-0">
-                      <Avatar className="h-8 w-8">
-                        <AvatarFallback className="bg-purple-500 text-white">SJ</AvatarFallback>
-                      </Avatar>
-                    </div>
-                    <div>
-                      <p className="text-sm font-medium text-gray-900">Sarah Johnson</p>
-                      <p className="text-xs text-gray-500">Yesterday, 4:15 PM</p>
-                      <p className="mt-1 text-sm text-gray-700">
-                        I picked up the new prescription from the pharmacy. It's in the medicine cabinet.
-                      </p>
-                    </div>
-                  </div>
-                </div>
-                
-                {/* Note 3 */}
-                <div className="bg-gray-50 p-3 rounded-md">
-                  <div className="flex items-start">
-                    <div className="mr-3 flex-shrink-0">
-                      <Avatar className="h-8 w-8">
-                        <AvatarFallback className="bg-blue-500 text-white">ME</AvatarFallback>
-                      </Avatar>
-                    </div>
-                    <div>
-                      <p className="text-sm font-medium text-gray-900">Michael Edwards</p>
-                      <p className="text-xs text-gray-500">March 20, 10:45 AM</p>
-                      <p className="mt-1 text-sm text-gray-700">
-                        Dad mentioned he'd like to try the new restaurant near the park this weekend. Maybe we can plan a family lunch?
-                      </p>
-                    </div>
-                  </div>
-                </div>
-              </div>
-              
-              <div className="mt-4">
-                <div className="rounded-md border border-gray-200 focus-within:border-primary focus-within:ring-1 focus-within:ring-primary">
-                  <textarea 
-                    rows={3} 
-                    className="block w-full resize-none border-0 bg-transparent py-2 px-3 text-gray-900 placeholder:text-gray-400 focus:outline-none focus:ring-0 sm:text-sm" 
-                    placeholder="Add a note for the family..."
-                  ></textarea>
-                  <div className="flex items-center justify-end p-2 border-t border-gray-200">
-                    <Button size="sm">
-                      Post Note
-                    </Button>
-                  </div>
-                </div>
-              </div>
+                </>
+              )}
             </CardContent>
           </Card>
         </div>
