@@ -82,12 +82,13 @@ const Dashboard = () => {
   };
   
   // Function to get initials from name
-  const getInitials = (name: string) => {
+  const getInitials = (name?: string) => {
+    if (!name) return 'UN';
     return name
       .split(' ')
-      .map(part => part[0])
+      .map(part => part[0] || '')
       .join('')
-      .toUpperCase();
+      .toUpperCase() || 'UN';
   };
   
   // Function to format date for notes
@@ -434,11 +435,12 @@ const Dashboard = () => {
                             <div className="mr-3 flex-shrink-0">
                               <Avatar className="h-8 w-8">
                                 <AvatarFallback 
-                                  className={`bg-${note.uid.charCodeAt(0) % 5 === 0 ? 'primary' : 
-                                             note.uid.charCodeAt(0) % 4 === 0 ? 'purple-500' : 
-                                             note.uid.charCodeAt(0) % 3 === 0 ? 'blue-500' : 
-                                             note.uid.charCodeAt(0) % 2 === 0 ? 'green-500' : 
-                                             'red-500'} text-white`}
+                                  className={note.uid && note.uid.length > 0 ? 
+                                    (note.uid.charCodeAt(0) % 5 === 0 ? 'bg-primary text-white' : 
+                                    note.uid.charCodeAt(0) % 4 === 0 ? 'bg-purple-500 text-white' : 
+                                    note.uid.charCodeAt(0) % 3 === 0 ? 'bg-blue-500 text-white' : 
+                                    note.uid.charCodeAt(0) % 2 === 0 ? 'bg-green-500 text-white' : 
+                                    'bg-red-500 text-white') : 'bg-gray-500 text-white'}
                                 >
                                   {getInitials(note.authorName)}
                                 </AvatarFallback>
