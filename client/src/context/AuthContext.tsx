@@ -19,12 +19,22 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    const unsubscribe = auth.onAuthStateChanged((user) => {
-      setCurrentUser(user);
+    // Check if Firebase Auth is properly initialized
+    if (auth && typeof auth.onAuthStateChanged === 'function') {
+      // Firebase is properly initialized, use auth listener
+      const unsubscribe = auth.onAuthStateChanged((user) => {
+        setCurrentUser(user);
+        setLoading(false);
+      });
+      
+      return unsubscribe;
+    } else {
+      // Firebase is not initialized, immediately stop loading
+      console.log("Firebase Auth not initialized. Using development mode without authentication.");
       setLoading(false);
-    });
-
-    return unsubscribe;
+      // Return a no-op function as cleanup
+      return () => {};
+    }
   }, []);
 
   const value = {
@@ -34,7 +44,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
 
   return (
     <AuthContext.Provider value={value}>
-      {!loading && children}
+      {children}
     </AuthContext.Provider>
   );
 };

@@ -52,13 +52,15 @@ const Dashboard = () => {
     }
   };
 
-  // Get first name from display name
-  const firstName = currentUser?.displayName?.split(' ')[0] || 'User';
-  // Get initials from display name
+  // Get first name from display name or use default value
+  const firstName = currentUser?.displayName?.split(' ')[0] || 'Caregiver';
+  // Get initials from display name or use default value
   const initials = currentUser?.displayName
-    ?.split(' ')
-    .map(name => name[0])
-    .join('') || 'U';
+    ? currentUser.displayName
+        .split(' ')
+        .map(name => name[0])
+        .join('')
+    : 'CG';
 
   const today = new Date().toLocaleDateString('en-US', {
     month: 'long',
@@ -87,7 +89,7 @@ const Dashboard = () => {
             <DropdownMenu open={userMenuOpen} onOpenChange={setUserMenuOpen}>
               <DropdownMenuTrigger asChild>
                 <Button variant="ghost" className="flex items-center text-sm font-medium text-gray-700 hover:text-gray-900">
-                  <span className="mr-2">{currentUser?.displayName}</span>
+                  <span className="mr-2">{currentUser?.displayName || "Caregiver Account"}</span>
                   <Avatar className="h-8 w-8 bg-primary-200 text-primary-600">
                     <AvatarFallback>{initials}</AvatarFallback>
                   </Avatar>
@@ -123,13 +125,82 @@ const Dashboard = () => {
         
         {/* Dashboard Grid */}
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
-          {/* Today's Schedule */}
+          {/* 1. Upcoming Appointments Section */}
           <Card>
             <CardHeader className="pb-2">
               <div className="flex items-center justify-between">
-                <CardTitle className="text-lg font-medium">Today's Schedule</CardTitle>
+                <CardTitle className="text-lg font-medium">Upcoming Appointments</CardTitle>
                 <span className="text-sm text-gray-500">{today}</span>
               </div>
+            </CardHeader>
+            <CardContent>
+              <div className="space-y-4">
+                {/* Appointment 1 */}
+                <div className="bg-gray-50 p-3 rounded-md border-l-4 border-primary">
+                  <div className="flex items-start">
+                    <div className="flex-1">
+                      <p className="text-sm font-medium text-gray-900">Dr. Smith - Checkup</p>
+                      <p className="text-xs text-gray-500">Tomorrow, 11:30 AM</p>
+                      <p className="text-xs text-gray-500 mt-1">Memorial Hospital, Room 302</p>
+                    </div>
+                    <div className="flex items-center space-x-2">
+                      <Button variant="ghost" size="sm" className="h-8 w-8 p-0">
+                        <CalendarIcon className="h-4 w-4" />
+                      </Button>
+                    </div>
+                  </div>
+                </div>
+                
+                {/* Appointment 2 */}
+                <div className="bg-gray-50 p-3 rounded-md border-l-4 border-blue-500">
+                  <div className="flex items-start">
+                    <div className="flex-1">
+                      <p className="text-sm font-medium text-gray-900">Physical Therapy</p>
+                      <p className="text-xs text-gray-500">March 25, 3:00 PM</p>
+                      <p className="text-xs text-gray-500 mt-1">Wellness Center, 2nd Floor</p>
+                    </div>
+                    <div className="flex items-center space-x-2">
+                      <Button variant="ghost" size="sm" className="h-8 w-8 p-0">
+                        <CalendarIcon className="h-4 w-4" />
+                      </Button>
+                    </div>
+                  </div>
+                </div>
+                
+                {/* Appointment 3 */}
+                <div className="bg-gray-50 p-3 rounded-md border-l-4 border-purple-500">
+                  <div className="flex items-start">
+                    <div className="flex-1">
+                      <p className="text-sm font-medium text-gray-900">Nutritionist Consultation</p>
+                      <p className="text-xs text-gray-500">March 27, 2:00 PM</p>
+                      <p className="text-xs text-gray-500 mt-1">Virtual Meeting (Zoom)</p>
+                    </div>
+                    <div className="flex items-center space-x-2">
+                      <Button variant="ghost" size="sm" className="h-8 w-8 p-0">
+                        <CalendarIcon className="h-4 w-4" />
+                      </Button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              
+              <div className="mt-4 flex flex-col space-y-2">
+                <Button variant="outline" className="w-full">
+                  <CalendarIcon className="mr-2 h-4 w-4" />
+                  Sync Calendar
+                </Button>
+                <Button variant="outline" className="w-full">
+                  <PlusIcon className="mr-2 h-4 w-4" />
+                  Add Appointment
+                </Button>
+              </div>
+            </CardContent>
+          </Card>
+          
+          {/* 2. Daily Care Tasks Section */}
+          <Card>
+            <CardHeader>
+              <CardTitle className="text-lg font-medium">Daily Care Tasks</CardTitle>
             </CardHeader>
             <CardContent>
               <div className="space-y-4">
@@ -137,10 +208,13 @@ const Dashboard = () => {
                 <div className="bg-gray-50 p-3 rounded-md">
                   <div className="flex items-start">
                     <Checkbox id="task1" className="mt-1" />
-                    <div className="ml-3">
-                      <label htmlFor="task1" className="text-sm font-medium text-gray-900">Medication - Morning</label>
-                      <p className="text-xs text-gray-500">8:00 AM</p>
+                    <div className="ml-3 flex-1">
+                      <label htmlFor="task1" className="text-sm font-medium text-gray-900">Morning Medication</label>
+                      <p className="text-xs text-gray-500">8:00 AM - Blood pressure pills, vitamin D</p>
                     </div>
+                    <span className="inline-flex items-center rounded-full bg-green-100 px-2.5 py-0.5 text-xs font-medium text-green-800">
+                      High Priority
+                    </span>
                   </div>
                 </div>
                 
@@ -148,10 +222,13 @@ const Dashboard = () => {
                 <div className="bg-gray-50 p-3 rounded-md">
                   <div className="flex items-start">
                     <Checkbox id="task2" className="mt-1" />
-                    <div className="ml-3">
-                      <label htmlFor="task2" className="text-sm font-medium text-gray-900">Doctor Appointment</label>
-                      <p className="text-xs text-gray-500">11:30 AM - Dr. Smith</p>
+                    <div className="ml-3 flex-1">
+                      <label htmlFor="task2" className="text-sm font-medium text-gray-900">Light Exercise</label>
+                      <p className="text-xs text-gray-500">10:00 AM - 15 minute walk in the garden</p>
                     </div>
+                    <span className="inline-flex items-center rounded-full bg-blue-100 px-2.5 py-0.5 text-xs font-medium text-blue-800">
+                      Medium
+                    </span>
                   </div>
                 </div>
                 
@@ -159,10 +236,13 @@ const Dashboard = () => {
                 <div className="bg-gray-50 p-3 rounded-md">
                   <div className="flex items-start">
                     <Checkbox id="task3" className="mt-1" />
-                    <div className="ml-3">
-                      <label htmlFor="task3" className="text-sm font-medium text-gray-900">Physical Therapy</label>
-                      <p className="text-xs text-gray-500">3:00 PM - 30 minutes</p>
+                    <div className="ml-3 flex-1">
+                      <label htmlFor="task3" className="text-sm font-medium text-gray-900">Afternoon Medication</label>
+                      <p className="text-xs text-gray-500">2:00 PM - Pain reliever, anti-inflammatory</p>
                     </div>
+                    <span className="inline-flex items-center rounded-full bg-green-100 px-2.5 py-0.5 text-xs font-medium text-green-800">
+                      High Priority
+                    </span>
                   </div>
                 </div>
                 
@@ -170,102 +250,114 @@ const Dashboard = () => {
                 <div className="bg-gray-50 p-3 rounded-md">
                   <div className="flex items-start">
                     <Checkbox id="task4" className="mt-1" />
-                    <div className="ml-3">
-                      <label htmlFor="task4" className="text-sm font-medium text-gray-900">Medication - Evening</label>
-                      <p className="text-xs text-gray-500">8:00 PM</p>
+                    <div className="ml-3 flex-1">
+                      <label htmlFor="task4" className="text-sm font-medium text-gray-900">Evening Medication</label>
+                      <p className="text-xs text-gray-500">8:00 PM - Sleep aid, heart medication</p>
+                    </div>
+                    <span className="inline-flex items-center rounded-full bg-green-100 px-2.5 py-0.5 text-xs font-medium text-green-800">
+                      High Priority
+                    </span>
+                  </div>
+                </div>
+                
+                {/* Task 5 */}
+                <div className="bg-gray-50 p-3 rounded-md">
+                  <div className="flex items-start">
+                    <Checkbox id="task5" className="mt-1" />
+                    <div className="ml-3 flex-1">
+                      <label htmlFor="task5" className="text-sm font-medium text-gray-900">Hydration Check</label>
+                      <p className="text-xs text-gray-500">Throughout day - Ensure 8 glasses of water</p>
+                    </div>
+                    <span className="inline-flex items-center rounded-full bg-yellow-100 px-2.5 py-0.5 text-xs font-medium text-yellow-800">
+                      Low
+                    </span>
+                  </div>
+                </div>
+              </div>
+              
+              <Button variant="outline" className="mt-4 w-full">
+                <PlusIcon className="mr-2 h-4 w-4" />
+                Add Care Task
+              </Button>
+            </CardContent>
+          </Card>
+          
+          {/* 3. Family Notes/Updates Section */}
+          <Card>
+            <CardHeader>
+              <CardTitle className="text-lg font-medium">Family Notes & Updates</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="space-y-4">
+                {/* Note 1 */}
+                <div className="bg-gray-50 p-3 rounded-md">
+                  <div className="flex items-start">
+                    <div className="mr-3 flex-shrink-0">
+                      <Avatar className="h-8 w-8">
+                        <AvatarFallback className="bg-primary text-white">JS</AvatarFallback>
+                      </Avatar>
+                    </div>
+                    <div>
+                      <p className="text-sm font-medium text-gray-900">James Smith</p>
+                      <p className="text-xs text-gray-500">Today, 9:32 AM</p>
+                      <p className="mt-1 text-sm text-gray-700">
+                        Mom seemed to enjoy the music therapy session yesterday. Let's continue with it next week.
+                      </p>
+                    </div>
+                  </div>
+                </div>
+                
+                {/* Note 2 */}
+                <div className="bg-gray-50 p-3 rounded-md">
+                  <div className="flex items-start">
+                    <div className="mr-3 flex-shrink-0">
+                      <Avatar className="h-8 w-8">
+                        <AvatarFallback className="bg-purple-500 text-white">SJ</AvatarFallback>
+                      </Avatar>
+                    </div>
+                    <div>
+                      <p className="text-sm font-medium text-gray-900">Sarah Johnson</p>
+                      <p className="text-xs text-gray-500">Yesterday, 4:15 PM</p>
+                      <p className="mt-1 text-sm text-gray-700">
+                        I picked up the new prescription from the pharmacy. It's in the medicine cabinet.
+                      </p>
+                    </div>
+                  </div>
+                </div>
+                
+                {/* Note 3 */}
+                <div className="bg-gray-50 p-3 rounded-md">
+                  <div className="flex items-start">
+                    <div className="mr-3 flex-shrink-0">
+                      <Avatar className="h-8 w-8">
+                        <AvatarFallback className="bg-blue-500 text-white">ME</AvatarFallback>
+                      </Avatar>
+                    </div>
+                    <div>
+                      <p className="text-sm font-medium text-gray-900">Michael Edwards</p>
+                      <p className="text-xs text-gray-500">March 20, 10:45 AM</p>
+                      <p className="mt-1 text-sm text-gray-700">
+                        Dad mentioned he'd like to try the new restaurant near the park this weekend. Maybe we can plan a family lunch?
+                      </p>
                     </div>
                   </div>
                 </div>
               </div>
               
-              <Button variant="outline" className="mt-4 w-full">
-                <CalendarIcon className="mr-2 h-4 w-4" />
-                View Full Schedule
-              </Button>
-            </CardContent>
-          </Card>
-          
-          {/* Health Metrics */}
-          <Card>
-            <CardHeader>
-              <CardTitle className="text-lg font-medium">Health Metrics</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="space-y-6">
-                {/* Blood Pressure */}
-                <div>
-                  <div className="flex items-center justify-between">
-                    <p className="text-sm font-medium text-gray-700">Blood Pressure</p>
-                    <p className="text-sm font-medium text-primary">130/85</p>
+              <div className="mt-4">
+                <div className="rounded-md border border-gray-200 focus-within:border-primary focus-within:ring-1 focus-within:ring-primary">
+                  <textarea 
+                    rows={3} 
+                    className="block w-full resize-none border-0 bg-transparent py-2 px-3 text-gray-900 placeholder:text-gray-400 focus:outline-none focus:ring-0 sm:text-sm" 
+                    placeholder="Add a note for the family..."
+                  ></textarea>
+                  <div className="flex items-center justify-end p-2 border-t border-gray-200">
+                    <Button size="sm">
+                      Post Note
+                    </Button>
                   </div>
-                  <Progress value={75} className="h-2 mt-1" />
-                </div>
-                
-                {/* Blood Sugar */}
-                <div>
-                  <div className="flex items-center justify-between">
-                    <p className="text-sm font-medium text-gray-700">Blood Sugar</p>
-                    <p className="text-sm font-medium text-primary">110 mg/dL</p>
-                  </div>
-                  <Progress value={60} className="h-2 mt-1" />
-                </div>
-                
-                {/* Weight */}
-                <div>
-                  <div className="flex items-center justify-between">
-                    <p className="text-sm font-medium text-gray-700">Weight</p>
-                    <p className="text-sm font-medium text-primary">165 lbs</p>
-                  </div>
-                  <Progress value={90} className="h-2 mt-1" />
-                </div>
-                
-                {/* Pain Level */}
-                <div>
-                  <div className="flex items-center justify-between">
-                    <p className="text-sm font-medium text-gray-700">Pain Level</p>
-                    <p className="text-sm font-medium text-primary">2/10</p>
-                  </div>
-                  <Progress value={20} className="h-2 mt-1" />
                 </div>
               </div>
-              
-              <Button variant="outline" className="mt-6 w-full">
-                <BarChart3Icon className="mr-2 h-4 w-4" />
-                Record New Metrics
-              </Button>
-            </CardContent>
-          </Card>
-          
-          {/* Resources */}
-          <Card>
-            <CardHeader>
-              <CardTitle className="text-lg font-medium">Recent Resources</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="space-y-4">
-                {/* Resource 1 */}
-                <a href="#" className="block bg-gray-50 p-4 rounded-md hover:bg-gray-100">
-                  <p className="text-sm font-medium text-primary">Caregiver Self-Care Tips</p>
-                  <p className="text-xs text-gray-500 mt-1">5 min read • Mental Health</p>
-                </a>
-                
-                {/* Resource 2 */}
-                <a href="#" className="block bg-gray-50 p-4 rounded-md hover:bg-gray-100">
-                  <p className="text-sm font-medium text-primary">Understanding Medicare Benefits</p>
-                  <p className="text-xs text-gray-500 mt-1">7 min read • Healthcare</p>
-                </a>
-                
-                {/* Resource 3 */}
-                <a href="#" className="block bg-gray-50 p-4 rounded-md hover:bg-gray-100">
-                  <p className="text-sm font-medium text-primary">Nutrition Guide for Seniors</p>
-                  <p className="text-xs text-gray-500 mt-1">10 min read • Health</p>
-                </a>
-              </div>
-              
-              <Button variant="outline" className="mt-4 w-full">
-                <BookOpenIcon className="mr-2 h-4 w-4" />
-                Browse All Resources
-              </Button>
             </CardContent>
           </Card>
         </div>
