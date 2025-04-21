@@ -8,6 +8,8 @@ import {
   deleteCareTask 
 } from '@/lib/firestore';
 import { Timestamp } from 'firebase/firestore';
+import { apiRequest } from '@/lib/queryClient';
+import { CareTask as DbCareTask } from '@shared/schema';
 
 // Hook for managing care tasks
 export const useTasks = () => {
@@ -74,8 +76,45 @@ export const useTasks = () => {
     }
 
     try {
-      const fetchedTasks = await getCareTasksByUser(currentUser.uid);
-      return fetchedTasks;
+      // First try to get tasks from Firebase
+      const firebaseTasks = await getCareTasksByUser(currentUser.uid);
+      
+      // Then try to get tasks from PostgreSQL if we have a user ID
+      let postgresTasks: CareTask[] = [];
+      try {
+        // Get the database user by Firebase UID
+        const userResponse = await apiRequest(`/api/users/uid/${currentUser.uid}`);
+        if (userResponse.ok) {
+          const user = await userResponse.json();
+          // Get tasks for this user from PostgreSQL
+          const tasksResponse = await apiRequest(`/api/users/${user.id}/tasks`);
+          if (tasksResponse.ok) {
+            const dbTasks: DbCareTask[] = await tasksResponse.json();
+            // Convert database tasks to the format expected by the frontend
+            postgresTasks = dbTasks.map(task => ({
+              id: task.id.toString(),
+              uid: currentUser.uid,
+              title: task.title,
+              description: task.description || '',
+              date: Timestamp.fromDate(new Date(task.date)),
+              completed: task.completed,
+              priority: task.priority || 'medium',
+            }));
+          }
+        }
+      } catch (dbError) {
+        console.error('Error fetching tasks from database:', dbError);
+      }
+      
+      // Combine tasks from both sources, removing duplicates by title
+      const combinedTasks = [...firebaseTasks];
+      postgresTasks.forEach(pgTask => {
+        if (!combinedTasks.some(fbTask => fbTask.title === pgTask.title)) {
+          combinedTasks.push(pgTask);
+        }
+      });
+      
+      return combinedTasks;
     } catch (error) {
       console.error('Error fetching tasks:', error);
       setError('Failed to load tasks. Please try again later.');
@@ -111,12 +150,46 @@ export const useTasks = () => {
     }
 
     try {
+      // First create the task in Firebase
       const newTask = {
         ...taskData,
         uid: currentUser.uid,
       };
 
       const createdTask = await createCareTask(newTask);
+      
+      // Then also try to save to PostgreSQL if possible
+      try {
+        // Find the database user ID for the current Firebase user
+        const userResponse = await apiRequest(`/api/users/uid/${currentUser.uid}`);
+        if (userResponse.ok) {
+          const user = await userResponse.json();
+          
+          // Create a PostgreSQL compatible task
+          const dbTaskData = {
+            userId: user.id,
+            title: taskData.title,
+            description: taskData.description,
+            date: taskData.date instanceof Timestamp 
+              ? taskData.date.toDate().toISOString() 
+              : new Date(taskData.date).toISOString(),
+            completed: taskData.completed || false,
+            priority: taskData.priority || 'medium'
+          };
+          
+          // Send to API
+          await apiRequest('/api/tasks', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(dbTaskData)
+          });
+        }
+      } catch (dbError) {
+        console.error('Error saving task to database:', dbError);
+        // Continue even if database save fails - we already have Firebase data
+      }
+      
+      // Update state with the new task
       setTasks(prevTasks => [...prevTasks, createdTask]);
       return createdTask;
     } catch (error) {
