@@ -83,11 +83,11 @@ export const useTasks = () => {
       let postgresTasks: CareTask[] = [];
       try {
         // Get the database user by Firebase UID
-        const userResponse = await apiRequest(`/api/users/uid/${currentUser.uid}`);
+        const userResponse = await fetch(`/api/users/uid/${currentUser.uid}`);
         if (userResponse.ok) {
           const user = await userResponse.json();
           // Get tasks for this user from PostgreSQL
-          const tasksResponse = await apiRequest(`/api/users/${user.id}/tasks`);
+          const tasksResponse = await fetch(`/api/users/${user.id}/tasks`);
           if (tasksResponse.ok) {
             const dbTasks: DbCareTask[] = await tasksResponse.json();
             // Convert database tasks to the format expected by the frontend
@@ -97,7 +97,7 @@ export const useTasks = () => {
               title: task.title,
               description: task.description || '',
               date: Timestamp.fromDate(new Date(task.date)),
-              completed: task.completed,
+              completed: task.completed || false,
               priority: task.priority || 'medium',
             }));
           }
@@ -161,7 +161,7 @@ export const useTasks = () => {
       // Then also try to save to PostgreSQL if possible
       try {
         // Find the database user ID for the current Firebase user
-        const userResponse = await apiRequest(`/api/users/uid/${currentUser.uid}`);
+        const userResponse = await fetch(`/api/users/uid/${currentUser.uid}`);
         if (userResponse.ok) {
           const user = await userResponse.json();
           
@@ -178,7 +178,7 @@ export const useTasks = () => {
           };
           
           // Send to API
-          await apiRequest('/api/tasks', {
+          await fetch('/api/tasks', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(dbTaskData)

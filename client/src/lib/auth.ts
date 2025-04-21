@@ -37,15 +37,11 @@ export const registerUser = async (email: string, password: string, fullName: st
       
       // Save user to our PostgreSQL database
       try {
-        await apiRequest('/api/users', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            uid: userCredential.user.uid,
-            email: userCredential.user.email || '',
-            fullName: fullName,
-            role: 'caregiver', // Default role
-          })
+        await apiRequest('POST', '/api/users', {
+          uid: userCredential.user.uid,
+          email: userCredential.user.email || '',
+          fullName: fullName,
+          role: 'caregiver' // Default role
         });
         console.log('User successfully saved to PostgreSQL database');
       } catch (apiError) {
