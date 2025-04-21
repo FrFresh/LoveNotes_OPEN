@@ -39,43 +39,41 @@ const Navbar = () => {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex justify-between h-16">
           <div className="flex items-center">
-            <Link href="/">
-              <a className="flex items-center">
-                <Heart className="h-8 w-8 mr-2 text-primary" />
-                <span className="font-semibold text-xl text-primary">With Love</span>
-              </a>
+            <Link href="/" className="flex items-center">
+              <Heart className="h-8 w-8 mr-2 text-primary" />
+              <span className="font-semibold text-xl text-primary">With Love</span>
             </Link>
           </div>
           
           {/* Desktop Navigation */}
           <div className="hidden md:flex md:items-center md:space-x-8">
-            <Link href="/#features">
-              <a className="text-gray-600 hover:text-primary px-3 py-2 text-sm font-medium">Features</a>
+            <Link href="/#features" className="text-gray-600 hover:text-primary px-3 py-2 text-sm font-medium">
+              Features
             </Link>
-            <Link href="/#how-it-works">
-              <a className="text-gray-600 hover:text-primary px-3 py-2 text-sm font-medium">How it Works</a>
+            <Link href="/#how-it-works" className="text-gray-600 hover:text-primary px-3 py-2 text-sm font-medium">
+              How it Works
             </Link>
-            <Link href="/#about">
-              <a className="text-gray-600 hover:text-primary px-3 py-2 text-sm font-medium">About</a>
+            <Link href="/#about" className="text-gray-600 hover:text-primary px-3 py-2 text-sm font-medium">
+              About
             </Link>
             
             {currentUser ? (
               <>
-                <Link href="/dashboard">
-                  <a className="text-gray-600 hover:text-primary px-3 py-2 text-sm font-medium">Dashboard</a>
+                <Link href="/dashboard" className="text-gray-600 hover:text-primary px-3 py-2 text-sm font-medium">
+                  Dashboard
                 </Link>
                 <Button variant="outline" onClick={handleLogout}>Log out</Button>
               </>
             ) : (
               <>
-                <Link href="/login">
-                  <a className="text-gray-600 hover:text-primary px-3 py-2 text-sm font-medium">Log in</a>
+                <Link href="/login" className="text-gray-600 hover:text-primary px-3 py-2 text-sm font-medium">
+                  Log in
                 </Link>
-                <Link href="/signup">
-                  <a>
+                <div>
+                  <Link href="/signup">
                     <Button>Sign up</Button>
-                  </a>
-                </Link>
+                  </Link>
+                </div>
               </>
             )}
           </div>
@@ -93,28 +91,36 @@ const Navbar = () => {
               </SheetTrigger>
               <SheetContent side="right">
                 <div className="mt-6 space-y-4">
-                  <Link href="/#features">
-                    <a className="block px-3 py-2 rounded-md text-base font-medium text-gray-600 hover:text-primary hover:bg-gray-100" onClick={() => setMobileMenuOpen(false)}>
-                      Features
-                    </a>
+                  <Link 
+                    href="/#features" 
+                    className="block px-3 py-2 rounded-md text-base font-medium text-gray-600 hover:text-primary hover:bg-gray-100"
+                    onClick={() => setMobileMenuOpen(false)}
+                  >
+                    Features
                   </Link>
-                  <Link href="/#how-it-works">
-                    <a className="block px-3 py-2 rounded-md text-base font-medium text-gray-600 hover:text-primary hover:bg-gray-100" onClick={() => setMobileMenuOpen(false)}>
-                      How it Works
-                    </a>
+                  <Link 
+                    href="/#how-it-works" 
+                    className="block px-3 py-2 rounded-md text-base font-medium text-gray-600 hover:text-primary hover:bg-gray-100"
+                    onClick={() => setMobileMenuOpen(false)}
+                  >
+                    How it Works
                   </Link>
-                  <Link href="/#about">
-                    <a className="block px-3 py-2 rounded-md text-base font-medium text-gray-600 hover:text-primary hover:bg-gray-100" onClick={() => setMobileMenuOpen(false)}>
-                      About
-                    </a>
+                  <Link 
+                    href="/#about" 
+                    className="block px-3 py-2 rounded-md text-base font-medium text-gray-600 hover:text-primary hover:bg-gray-100"
+                    onClick={() => setMobileMenuOpen(false)}
+                  >
+                    About
                   </Link>
                   
                   {currentUser ? (
                     <>
-                      <Link href="/dashboard">
-                        <a className="block px-3 py-2 rounded-md text-base font-medium text-gray-600 hover:text-primary hover:bg-gray-100" onClick={() => setMobileMenuOpen(false)}>
-                          Dashboard
-                        </a>
+                      <Link 
+                        href="/dashboard" 
+                        className="block px-3 py-2 rounded-md text-base font-medium text-gray-600 hover:text-primary hover:bg-gray-100"
+                        onClick={() => setMobileMenuOpen(false)}
+                      >
+                        Dashboard
                       </Link>
                       <Button variant="default" className="w-full" onClick={() => { handleLogout(); setMobileMenuOpen(false); }}>
                         Log out
@@ -122,16 +128,18 @@ const Navbar = () => {
                     </>
                   ) : (
                     <>
-                      <Link href="/login">
-                        <a className="block px-3 py-2 rounded-md text-base font-medium text-gray-600 hover:text-primary hover:bg-gray-100" onClick={() => setMobileMenuOpen(false)}>
-                          Log in
-                        </a>
+                      <Link 
+                        href="/login" 
+                        className="block px-3 py-2 rounded-md text-base font-medium text-gray-600 hover:text-primary hover:bg-gray-100"
+                        onClick={() => setMobileMenuOpen(false)}
+                      >
+                        Log in
                       </Link>
-                      <Link href="/signup">
-                        <a className="block" onClick={() => setMobileMenuOpen(false)}>
+                      <div onClick={() => setMobileMenuOpen(false)}>
+                        <Link href="/signup">
                           <Button className="w-full">Sign up</Button>
-                        </a>
-                      </Link>
+                        </Link>
+                      </div>
                     </>
                   )}
                 </div>

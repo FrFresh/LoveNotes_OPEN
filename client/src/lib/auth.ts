@@ -35,16 +35,22 @@ export const registerUser = async (email: string, password: string, fullName: st
         // Continue registration even if Firestore profile creation fails
       }
       
-      // Save user to our backend (optional if using Firestore)
+      // Save user to our PostgreSQL database
       try {
-        await apiRequest("POST", "/api/users", {
-          uid: userCredential.user.uid,
-          email: userCredential.user.email,
-          fullName
+        await apiRequest('/api/users', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            uid: userCredential.user.uid,
+            email: userCredential.user.email || '',
+            fullName: fullName,
+            role: 'caregiver', // Default role
+          })
         });
+        console.log('User successfully saved to PostgreSQL database');
       } catch (apiError) {
-        console.error("Error saving user to backend:", apiError);
-        // Continue registration even if API request fails
+        console.error("Error saving user to database:", apiError);
+        // Continue registration even if database save fails
       }
     }
     
