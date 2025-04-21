@@ -122,7 +122,7 @@ export const updateUserProfile = async (uid: string, userData: Partial<UserProfi
 };
 
 // Care Tasks
-export const createCareTask = async (careTask: CareTask) => {
+export const createCareTask = async (careTask: Omit<CareTask, 'id' | 'createdAt' | 'updatedAt'>) => {
   try {
     if (!db) {
       console.error("Firestore not available");
@@ -139,10 +139,19 @@ export const createCareTask = async (careTask: CareTask) => {
     };
     
     const docRef = await addDoc(tasksCollectionRef, taskWithTimestamps);
-    return { ...taskWithTimestamps, id: docRef.id };
+    
+    // Return the task with the ID and make sure it's properly typed
+    const taskWithId: CareTask = {
+      ...careTask,
+      id: docRef.id,
+      createdAt: Timestamp.now(),
+      updatedAt: Timestamp.now()
+    };
+    
+    return taskWithId;
   } catch (error) {
     console.error("Error creating care task:", error);
-    throw error;
+    return null;
   }
 };
 
