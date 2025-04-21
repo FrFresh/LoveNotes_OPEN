@@ -190,7 +190,9 @@ export const useTasks = () => {
       }
       
       // Update state with the new task
-      setTasks(prevTasks => [...prevTasks, createdTask]);
+      if (createdTask) {
+        setTasks(prevTasks => [...prevTasks, createdTask]);
+      }
       return createdTask;
     } catch (error) {
       console.error('Error adding task:', error);

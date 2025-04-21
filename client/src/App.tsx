@@ -8,8 +8,7 @@ import ProtectedRoute from "@/components/ProtectedRoute";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import Home from "@/pages/home";
-import Login from "@/pages/login";
-import Signup from "@/pages/signup";
+import AuthPage from "@/pages/AuthPage";
 import Dashboard from "@/pages/dashboard";
 import NotFound from "@/pages/not-found";
 
@@ -26,17 +25,23 @@ function AppRouter() {
         )} />
         <Route path="/login" component={() => (
           <>
-            <Login />
+            <Navbar />
+            <AuthPage />
+            <Footer />
           </>
         )} />
         <Route path="/signup" component={() => (
           <>
-            <Signup />
+            <Navbar />
+            <AuthPage />
+            <Footer />
           </>
         )} />
         <Route path="/dashboard" component={() => (
           <ProtectedRoute>
+            <Navbar />
             <Dashboard />
+            <Footer />
           </ProtectedRoute>
         )} />
         <Route component={() => (
