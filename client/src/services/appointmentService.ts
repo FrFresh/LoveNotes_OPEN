@@ -301,6 +301,17 @@ export const useAppointments = () => {
     };
     return new Date(dateString).toLocaleDateString(undefined, options);
   };
+  
+  // Format time to 12-hour format
+  const formatTo12Hour = (timeString: string) => {
+    if (!timeString) return '';
+    
+    const [hour, minute] = timeString.split(':');
+    const date = new Date();
+    date.setHours(parseInt(hour));
+    date.setMinutes(parseInt(minute));
+    return date.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit', hour12: true });
+  };
 
   return {
     appointments: firebaseAppointments,
@@ -310,6 +321,7 @@ export const useAppointments = () => {
     addAppointment,
     updateAppointment,
     removeAppointment,
-    formatAppointmentDate
+    formatAppointmentDate,
+    formatTo12Hour
   };
 };

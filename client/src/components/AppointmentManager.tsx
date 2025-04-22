@@ -16,7 +16,8 @@ const AppointmentManager = () => {
     addAppointment, 
     updateAppointment, 
     removeAppointment,
-    formatAppointmentDate
+    formatAppointmentDate,
+    formatTo12Hour
   } = useAppointments();
 
   const [showForm, setShowForm] = useState(false);
@@ -329,7 +330,7 @@ const AppointmentManager = () => {
             <div key={appointment.id} className="bg-white p-4 rounded-lg shadow-sm border border-gray-100">
               <h3 className="font-semibold text-sm text-primary">{appointment.title}</h3>
               <div className="text-gray-600 text-xs mt-1">
-                <p>🗓️ {formatAppointmentDate(appointment.date)} — {appointment.time}</p>
+                <p>🗓️ {formatAppointmentDate(appointment.date)} — {formatTo12Hour(appointment.time)}</p>
                 {appointment.location && <p>📍 {appointment.location}</p>}
                 {appointment.description && <p>📝 {appointment.description}</p>}
                 {appointment.notes && <p>🧾 {appointment.notes}</p>}
