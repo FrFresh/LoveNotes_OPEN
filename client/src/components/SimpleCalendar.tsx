@@ -153,7 +153,7 @@ const SimpleCalendar: React.FC<SimpleCalendarProps> = ({ appointments, onDateSel
           return (
             <div 
               key={`current-${day}`} 
-              className={`p-2 cursor-pointer text-lg font-medium ${
+              className={`p-2 cursor-pointer text-lg font-medium relative ${
                 isToday(currentYear, currentMonth, day) 
                   ? 'text-primary font-bold' 
                   : 'text-gray-900'
@@ -167,6 +167,9 @@ const SimpleCalendar: React.FC<SimpleCalendarProps> = ({ appointments, onDateSel
               onClick={() => handleDateClick(currentYear, currentMonth, day)}
             >
               {day}
+              {hasAppointments && !isSelected(currentYear, currentMonth, day) && (
+                <div className="absolute bottom-1 left-1/2 transform -translate-x-1/2 w-3 h-3 rounded-full bg-primary"></div>
+              )}
             </div>
           );
         })}
