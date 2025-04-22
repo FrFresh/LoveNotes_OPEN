@@ -360,24 +360,51 @@ const AppointmentManager = () => {
               </Button>
             </div>
           ) : (
-            <div className="grid gap-4 sm:grid-cols-1 md:grid-cols-2 lg:grid-cols-3">
+            <div className="space-y-3">
               {upcomingAppointments.map((appointment) => (
-                <div key={appointment.id} className="bg-white p-4 rounded-lg shadow-sm border border-gray-100">
-                  <h3 className="font-semibold text-sm text-primary">{appointment.title}</h3>
-                  <div className="text-gray-600 text-xs mt-1">
-                    <p>🗓️ {formatAppointmentDate(appointment.date)} — {formatTo12Hour(appointment.time)}</p>
-                    {appointment.location && <p>📍 {appointment.location}</p>}
-                    {appointment.description && <p>📝 {appointment.description}</p>}
-                    {appointment.notes && <p>🧾 {appointment.notes}</p>}
+                <div key={appointment.id} className="border border-gray-200 rounded-md p-3">
+                  <div className="flex justify-between items-start">
+                    <div>
+                      <p className="font-medium text-gray-900">{appointment.title}</p>
+                      <p className="text-sm text-gray-500">
+                        🗓️ {formatAppointmentDate(appointment.date)} — {formatTo12Hour(appointment.time)}
+                      </p>
+                      {appointment.location && (
+                        <p className="text-sm text-gray-500 mt-1">📍 {appointment.location}</p>
+                      )}
+                    </div>
+                    <div className="flex space-x-2">
+                      {appointment.description || appointment.notes ? (
+                        <Button 
+                          variant="ghost" 
+                          size="sm" 
+                          className="text-primary h-8 px-2"
+                          onClick={() => {
+                            alert(
+                              `${appointment.title}\n` +
+                              `Date: ${formatAppointmentDate(appointment.date)}\n` +
+                              `Time: ${formatTo12Hour(appointment.time)}\n` +
+                              (appointment.location ? `Location: ${appointment.location}\n` : '') +
+                              (appointment.description ? `Description: ${appointment.description}\n` : '') +
+                              (appointment.notes ? `Notes: ${appointment.notes}` : '')
+                            );
+                          }}
+                        >
+                          <span className="sr-only">View Details</span>
+                          👁️ Details
+                        </Button>
+                      ) : null}
+                      <Button 
+                        variant="ghost" 
+                        size="sm" 
+                        className="text-red-500 h-8 px-2"
+                        onClick={() => appointment.id && handleDelete(appointment.id)}
+                      >
+                        <span className="sr-only">Delete</span>
+                        🗑️ Delete
+                      </Button>
+                    </div>
                   </div>
-                  <Button 
-                    size="sm" 
-                    variant="ghost" 
-                    className="mt-2 text-red-500 text-xs p-0 h-auto font-normal"
-                    onClick={() => appointment.id && handleDelete(appointment.id)}
-                  >
-                    🗑️ Delete
-                  </Button>
                 </div>
               ))}
             </div>
