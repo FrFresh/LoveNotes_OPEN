@@ -14,17 +14,30 @@ import { realtimeDb } from '@/lib/firebase';
 import { useAuth } from '@/context/AuthContext';
 import { Appointment } from '@shared/schema';
 
+export interface FirebaseAppointment {
+  id?: string;
+  uid: string;
+  title: string;
+  description?: string;
+  location?: string;
+  date: string; // ISO date string
+  time: string; // Time string (e.g., "14:30")
+  createdAt?: string;
+  updatedAt?: string;
+}
+
 export interface AppointmentInput {
   title: string;
-  date: string;
-  time: string;
+  description?: string;
   location?: string;
-  notes?: string;
+  date: string; // ISO date string
+  time: string; // Time string
+  notes?: string; // Additional notes
 }
 
 export const useAppointments = () => {
   const { currentUser } = useAuth();
-  const [appointments, setAppointments] = useState<Appointment[]>([]);
+  const [firebaseAppointments, setFirebaseAppointments] = useState<FirebaseAppointment[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -32,7 +45,7 @@ export const useAppointments = () => {
   useEffect(() => {
     // Ensure we have a user
     if (!currentUser) {
-      setAppointments([]);
+      setFirebaseAppointments([]);
       setLoading(false);
       return;
     }
@@ -51,12 +64,12 @@ export const useAppointments = () => {
           // Convert object of objects to array of objects with id
           const appointmentsList = Object.entries(appointmentsData).map(([id, data]) => ({
             id,
-            ...(data as Omit<Appointment, 'id'>)
+            ...(data as Omit<FirebaseAppointment, 'id'>)
           }));
           
-          setAppointments(appointmentsList);
+          setFirebaseAppointments(appointmentsList);
         } else {
-          setAppointments([]);
+          setFirebaseAppointments([]);
         }
         setLoading(false);
       },
@@ -180,13 +193,13 @@ export const useAppointments = () => {
     const today = new Date();
     today.setHours(0, 0, 0, 0);
     
-    return appointments
-      .filter(appointment => {
+    return firebaseAppointments
+      .filter((appointment: FirebaseAppointment) => {
         const appointmentDate = new Date(appointment.date);
         appointmentDate.setHours(0, 0, 0, 0);
         return appointmentDate >= today;
       })
-      .sort((a, b) => {
+      .sort((a: FirebaseAppointment, b: FirebaseAppointment) => {
         // Sort by date first
         const dateA = new Date(a.date);
         const dateB = new Date(b.date);
@@ -212,7 +225,7 @@ export const useAppointments = () => {
   };
 
   return {
-    appointments,
+    appointments: firebaseAppointments,
     upcomingAppointments: getUpcomingAppointments(),
     loading,
     error,

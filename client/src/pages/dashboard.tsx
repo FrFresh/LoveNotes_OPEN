@@ -35,6 +35,7 @@ import { useTasks } from "@/services/taskService";
 import { useNotes } from "@/services/noteService";
 import { useUserProfile } from "@/services/profileService";
 import { format } from "date-fns";
+import AppointmentManager from "@/components/AppointmentManager";
 
 const Dashboard = () => {
   const { currentUser } = useAuth();
