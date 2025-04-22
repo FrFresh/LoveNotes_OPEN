@@ -34,6 +34,7 @@ import { useLocation } from "wouter";
 import { useTasks } from "@/services/taskService";
 import { useNotes } from "@/services/noteService";
 import { useUserProfile } from "@/services/profileService";
+import { useAppointments } from "@/services/appointmentService";
 import { format } from "date-fns";
 import AppointmentManager from "@/components/AppointmentManager";
 import CareTaskModal from "@/components/CareTaskModal";
@@ -55,6 +56,9 @@ const Dashboard = () => {
   const { notes, loading: notesLoading, error: notesError, addNote } = useNotes();
   const [newNote, setNewNote] = useState("");
   const [submitting, setSubmitting] = useState(false);
+  
+  // Appointments state
+  const { appointments, loading: appointmentsLoading } = useAppointments();
   
   // Modal states
   const [careTaskModalOpen, setCareTaskModalOpen] = useState(false);
@@ -213,6 +217,20 @@ const Dashboard = () => {
             </Button>
           </div>
         </div>
+        
+        {/* Calendar View when enabled */}
+        {showCalendarView && (
+          <Card className="mb-8">
+            <CardHeader>
+              <CardTitle className="text-lg font-medium">Calendar View</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="flex justify-center">
+                <SimpleCalendar appointments={appointments || []} />
+              </div>
+            </CardContent>
+          </Card>
+        )}
         
         {/* Dashboard Grid */}
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
@@ -517,6 +535,12 @@ const Dashboard = () => {
           </CardContent>
         </Card>
       </main>
+      
+      {/* Care Task Modal */}
+      <CareTaskModal 
+        isOpen={careTaskModalOpen} 
+        onClose={() => setCareTaskModalOpen(false)} 
+      />
     </div>
   );
 };

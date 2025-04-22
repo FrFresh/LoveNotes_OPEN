@@ -20,6 +20,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { useTasks } from '@/services/taskService';
+import { Timestamp } from 'firebase/firestore';
 
 interface CareTaskModalProps {
   isOpen: boolean;
@@ -49,8 +50,14 @@ const CareTaskModal: React.FC<CareTaskModalProps> = ({ isOpen, onClose }) => {
     e.preventDefault();
     
     try {
+      // Convert date string to Date and then to Timestamp
+      const dateObj = new Date(formData.date);
+      
       await addTask({
-        ...formData,
+        title: formData.title,
+        description: formData.description,
+        priority: formData.priority as 'high' | 'medium' | 'low',
+        date: Timestamp.fromDate(dateObj),
         completed: false
       });
       
