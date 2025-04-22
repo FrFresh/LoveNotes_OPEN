@@ -2,6 +2,77 @@
 @tailwind components;
 @tailwind utilities;
 
+/* FullCalendar custom styling */
+.fc-theme-standard .fc-scrollgrid {
+  border-color: #e5e7eb;
+}
+
+.fc-theme-standard .fc-scrollgrid td, 
+.fc-theme-standard .fc-scrollgrid th {
+  border-color: #e5e7eb;
+}
+
+.fc .fc-daygrid-day-top {
+  justify-content: center;
+  margin-top: 5px;
+}
+
+.fc .fc-daygrid-day-number {
+  font-size: 0.9em;
+  color: #4b5563;
+}
+
+.fc .fc-col-header-cell-cushion {
+  font-weight: 600;
+  color: #4b5563;
+  padding: 8px 0;
+}
+
+.fc .fc-toolbar-title {
+  font-size: 1.35em;
+  font-weight: 600;
+  color: #374151;
+}
+
+.fc-event {
+  border-radius: 4px;
+  border: none;
+  padding: 2px 4px;
+  font-size: 0.85em;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.fc-event:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.fc-day-today {
+  background-color: #f3f4f6 !important;
+}
+
+.fc-button-primary {
+  @apply bg-primary border-primary;
+}
+
+.fc-button-primary:hover {
+  @apply bg-primary/90 border-primary/90;
+}
+
+.fc-button-primary:disabled {
+  @apply bg-primary/70 border-primary/70;
+}
+
+.fc-toolbar-chunk .fc-button-group {
+  border-radius: 0.375rem;
+  overflow: hidden;
+}
+
+.fc-toolbar-chunk .fc-button-group .fc-button-primary {
+  border-left: 1px solid rgba(255, 255, 255, 0.15);
+}
+
 @layer base {
   * {
     @apply border-border;

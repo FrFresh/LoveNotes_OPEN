@@ -6,6 +6,8 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Calendar, Clock, MapPin, Trash2, Edit, Check, Plus as PlusIcon, X as XIcon } from 'lucide-react';
+import CalendarView from './CalendarView';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 
 const AppointmentManager = () => {
   const { 
@@ -178,29 +180,55 @@ const AppointmentManager = () => {
           </Card>
         )}
         
-        <div className="p-4 border border-red-100 bg-red-50 rounded-lg">
-          <div className="flex flex-col items-center text-center">
-            <XIcon className="h-8 w-8 text-red-500 mb-2" />
-            <h3 className="font-medium text-red-900">Error Loading Appointments</h3>
-            <p className="text-sm text-red-700 mt-1 mb-3">{error}</p>
-            <div className="flex space-x-3">
-              <Button 
-                variant="outline" 
-                size="sm"
-                onClick={() => window.location.reload()}
-              >
-                Refresh
-              </Button>
-              <Button 
-                variant="default" 
-                size="sm"
-                onClick={() => setShowForm(true)}
-              >
-                Add New Appointment
-              </Button>
+        <Tabs defaultValue="list" className="mt-6">
+          <TabsList className="grid w-full grid-cols-2">
+            <TabsTrigger value="list">List View</TabsTrigger>
+            <TabsTrigger value="calendar">Calendar View</TabsTrigger>
+          </TabsList>
+          
+          <TabsContent value="list" className="mt-4">
+            <div className="p-4 border border-red-100 bg-red-50 rounded-lg">
+              <div className="flex flex-col items-center text-center">
+                <XIcon className="h-8 w-8 text-red-500 mb-2" />
+                <h3 className="font-medium text-red-900">Error Loading Appointments</h3>
+                <p className="text-sm text-red-700 mt-1 mb-3">{error}</p>
+                <div className="flex space-x-3">
+                  <Button 
+                    variant="outline" 
+                    size="sm"
+                    onClick={() => window.location.reload()}
+                  >
+                    Refresh
+                  </Button>
+                  <Button 
+                    variant="default" 
+                    size="sm"
+                    onClick={() => setShowForm(true)}
+                  >
+                    Add New Appointment
+                  </Button>
+                </div>
+              </div>
             </div>
-          </div>
-        </div>
+          </TabsContent>
+          
+          <TabsContent value="calendar" className="mt-4">
+            <div className="p-4 border border-red-100 bg-red-50 rounded-lg">
+              <div className="flex flex-col items-center text-center">
+                <XIcon className="h-8 w-8 text-red-500 mb-2" />
+                <h3 className="font-medium text-red-900">Calendar View Unavailable</h3>
+                <p className="text-sm text-red-700 mt-1 mb-3">Cannot display calendar while appointments are loading</p>
+                <Button 
+                  variant="outline" 
+                  size="sm"
+                  onClick={() => window.location.reload()}
+                >
+                  Refresh
+                </Button>
+              </div>
+            </div>
+          </TabsContent>
+        </Tabs>
       </div>
     );
   }
@@ -313,40 +341,66 @@ const AppointmentManager = () => {
         </Card>
       )}
 
-      {upcomingAppointments.length === 0 ? (
-        <div className="text-center p-8 border border-dashed rounded-lg">
-          <p className="text-muted-foreground">No upcoming appointments</p>
-          <Button 
-            variant="link" 
-            onClick={() => setShowForm(true)}
-            className="mt-2"
-          >
-            Create your first appointment
-          </Button>
-        </div>
-      ) : (
-        <div className="grid gap-4 sm:grid-cols-1 md:grid-cols-2 lg:grid-cols-3">
-          {upcomingAppointments.map((appointment) => (
-            <div key={appointment.id} className="bg-white p-4 rounded-lg shadow-sm border border-gray-100">
-              <h3 className="font-semibold text-sm text-primary">{appointment.title}</h3>
-              <div className="text-gray-600 text-xs mt-1">
-                <p>🗓️ {formatAppointmentDate(appointment.date)} — {formatTo12Hour(appointment.time)}</p>
-                {appointment.location && <p>📍 {appointment.location}</p>}
-                {appointment.description && <p>📝 {appointment.description}</p>}
-                {appointment.notes && <p>🧾 {appointment.notes}</p>}
-              </div>
+      <Tabs defaultValue="list" className="mt-6">
+        <TabsList className="grid w-full grid-cols-2">
+          <TabsTrigger value="list">List View</TabsTrigger>
+          <TabsTrigger value="calendar">Calendar View</TabsTrigger>
+        </TabsList>
+        
+        <TabsContent value="list" className="mt-4">
+          {upcomingAppointments.length === 0 ? (
+            <div className="text-center p-8 border border-dashed rounded-lg">
+              <p className="text-muted-foreground">No upcoming appointments</p>
               <Button 
-                size="sm" 
-                variant="ghost" 
-                className="mt-2 text-red-500 text-xs p-0 h-auto font-normal"
-                onClick={() => appointment.id && handleDelete(appointment.id)}
+                variant="link" 
+                onClick={() => setShowForm(true)}
+                className="mt-2"
               >
-                🗑️ Delete
+                Create your first appointment
               </Button>
             </div>
-          ))}
-        </div>
-      )}
+          ) : (
+            <div className="grid gap-4 sm:grid-cols-1 md:grid-cols-2 lg:grid-cols-3">
+              {upcomingAppointments.map((appointment) => (
+                <div key={appointment.id} className="bg-white p-4 rounded-lg shadow-sm border border-gray-100">
+                  <h3 className="font-semibold text-sm text-primary">{appointment.title}</h3>
+                  <div className="text-gray-600 text-xs mt-1">
+                    <p>🗓️ {formatAppointmentDate(appointment.date)} — {formatTo12Hour(appointment.time)}</p>
+                    {appointment.location && <p>📍 {appointment.location}</p>}
+                    {appointment.description && <p>📝 {appointment.description}</p>}
+                    {appointment.notes && <p>🧾 {appointment.notes}</p>}
+                  </div>
+                  <Button 
+                    size="sm" 
+                    variant="ghost" 
+                    className="mt-2 text-red-500 text-xs p-0 h-auto font-normal"
+                    onClick={() => appointment.id && handleDelete(appointment.id)}
+                  >
+                    🗑️ Delete
+                  </Button>
+                </div>
+              ))}
+            </div>
+          )}
+        </TabsContent>
+        
+        <TabsContent value="calendar" className="mt-4">
+          {upcomingAppointments.length === 0 ? (
+            <div className="text-center p-8 border border-dashed rounded-lg">
+              <p className="text-muted-foreground">No appointments to display on calendar</p>
+              <Button 
+                variant="link" 
+                onClick={() => setShowForm(true)}
+                className="mt-2"
+              >
+                Create your first appointment
+              </Button>
+            </div>
+          ) : (
+            <CalendarView appointments={appointments} />
+          )}
+        </TabsContent>
+      </Tabs>
     </div>
   );
 };
