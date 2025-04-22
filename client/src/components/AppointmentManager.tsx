@@ -5,9 +5,17 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter }
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
-import { Calendar, Clock, MapPin, Trash2, Edit, Check, Plus as PlusIcon, X as XIcon } from 'lucide-react';
+import { Calendar, Clock, MapPin, Trash2, Edit, Check, Plus as PlusIcon, X as XIcon, FileText, FileEdit } from 'lucide-react';
 import CalendarView from './CalendarView';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+  DialogClose
+} from '@/components/ui/dialog';
 
 const AppointmentManager = () => {
   const { 
@@ -23,6 +31,8 @@ const AppointmentManager = () => {
   } = useAppointments();
 
   const [showForm, setShowForm] = useState(false);
+  const [selectedAppointment, setSelectedAppointment] = useState<any>(null);
+  const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [formData, setFormData] = useState<AppointmentInput>({
     title: '',
     description: '',
@@ -233,6 +243,17 @@ const AppointmentManager = () => {
     );
   }
 
+  // Format date for display
+  const formatDate = (dateString: string) => {
+    const options: Intl.DateTimeFormatOptions = { 
+      weekday: 'long', 
+      year: 'numeric',
+      month: 'long', 
+      day: 'numeric' 
+    };
+    return new Date(dateString).toLocaleDateString(undefined, options);
+  };
+
   return (
     <div className="space-y-6">
       <div className="flex justify-between items-center mb-4">
@@ -362,42 +383,37 @@ const AppointmentManager = () => {
           ) : (
             <div className="space-y-3">
               {upcomingAppointments.map((appointment) => (
-                <div key={appointment.id} className="border border-gray-200 rounded-md p-3">
+                <div 
+                  key={appointment.id} 
+                  className="bg-[#F3F0FF] px-4 py-3 rounded-xl shadow-sm border border-gray-200 hover:shadow-md transition-shadow duration-200"
+                >
                   <div className="flex justify-between items-start">
                     <div>
                       <p className="font-medium text-gray-900">{appointment.title}</p>
-                      <p className="text-sm text-gray-500">
+                      <p className="text-sm text-gray-600">
                         🗓️ {formatAppointmentDate(appointment.date)} — {formatTo12Hour(appointment.time)}
                       </p>
                       {appointment.location && (
-                        <p className="text-sm text-gray-500 mt-1">📍 {appointment.location}</p>
+                        <p className="text-sm text-gray-600 mt-1">📍 {appointment.location}</p>
                       )}
                     </div>
                     <div className="flex space-x-2">
-                      {appointment.description || appointment.notes ? (
-                        <Button 
-                          variant="ghost" 
-                          size="sm" 
-                          className="text-primary h-8 px-2"
-                          onClick={() => {
-                            alert(
-                              `${appointment.title}\n` +
-                              `Date: ${formatAppointmentDate(appointment.date)}\n` +
-                              `Time: ${formatTo12Hour(appointment.time)}\n` +
-                              (appointment.location ? `Location: ${appointment.location}\n` : '') +
-                              (appointment.description ? `Description: ${appointment.description}\n` : '') +
-                              (appointment.notes ? `Notes: ${appointment.notes}` : '')
-                            );
-                          }}
-                        >
-                          <span className="sr-only">View Details</span>
-                          👁️ Details
-                        </Button>
-                      ) : null}
                       <Button 
                         variant="ghost" 
                         size="sm" 
-                        className="text-red-500 h-8 px-2"
+                        className="text-primary hover:bg-primary/10 h-8 px-2"
+                        onClick={() => {
+                          setSelectedAppointment(appointment);
+                          setIsDialogOpen(true);
+                        }}
+                      >
+                        <span className="sr-only">View Details</span>
+                        👁️ Details
+                      </Button>
+                      <Button 
+                        variant="ghost" 
+                        size="sm" 
+                        className="text-red-500 hover:bg-red-50 h-8 px-2"
                         onClick={() => appointment.id && handleDelete(appointment.id)}
                       >
                         <span className="sr-only">Delete</span>
@@ -428,6 +444,67 @@ const AppointmentManager = () => {
           )}
         </TabsContent>
       </Tabs>
+      
+      {/* Appointment Details Dialog */}
+      <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle className="text-lg font-semibold">{selectedAppointment?.title}</DialogTitle>
+            <DialogDescription>
+              Appointment details
+            </DialogDescription>
+          </DialogHeader>
+          
+          {selectedAppointment && (
+            <div className="space-y-3 py-4">
+              <div className="flex items-start">
+                <Calendar className="h-5 w-5 text-primary mr-2 mt-0.5" />
+                <div>
+                  <p className="font-medium">Date & Time</p>
+                  <p className="text-sm text-gray-600">{formatDate(selectedAppointment.date)}</p>
+                  <p className="text-sm text-gray-600">{formatTo12Hour(selectedAppointment.time)}</p>
+                </div>
+              </div>
+              
+              {selectedAppointment.location && (
+                <div className="flex items-start">
+                  <MapPin className="h-5 w-5 text-primary mr-2 mt-0.5" />
+                  <div>
+                    <p className="font-medium">Location</p>
+                    <p className="text-sm text-gray-600">{selectedAppointment.location}</p>
+                  </div>
+                </div>
+              )}
+              
+              {selectedAppointment.description && (
+                <div className="flex items-start">
+                  <FileText className="h-5 w-5 text-primary mr-2 mt-0.5" />
+                  <div>
+                    <p className="font-medium">Description</p>
+                    <p className="text-sm text-gray-600">{selectedAppointment.description}</p>
+                  </div>
+                </div>
+              )}
+              
+              {selectedAppointment.notes && (
+                <div className="flex items-start">
+                  <FileEdit className="h-5 w-5 text-primary mr-2 mt-0.5" />
+                  <div>
+                    <p className="font-medium">Notes</p>
+                    <p className="text-sm text-gray-600">{selectedAppointment.notes}</p>
+                  </div>
+                </div>
+              )}
+            </div>
+          )}
+          
+          <div className="flex justify-end mt-4">
+            <DialogClose asChild>
+              <Button variant="outline">Close</Button>
+            </DialogClose>
+          </div>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 };
