@@ -36,6 +36,8 @@ import { useNotes } from "@/services/noteService";
 import { useUserProfile } from "@/services/profileService";
 import { format } from "date-fns";
 import AppointmentManager from "@/components/AppointmentManager";
+import CareTaskModal from "@/components/CareTaskModal";
+import SimpleCalendar from "@/components/SimpleCalendar";
 
 const Dashboard = () => {
   const { currentUser } = useAuth();
@@ -53,6 +55,10 @@ const Dashboard = () => {
   const { notes, loading: notesLoading, error: notesError, addNote } = useNotes();
   const [newNote, setNewNote] = useState("");
   const [submitting, setSubmitting] = useState(false);
+  
+  // Modal states
+  const [careTaskModalOpen, setCareTaskModalOpen] = useState(false);
+  const [showCalendarView, setShowCalendarView] = useState(false);
   
   // Task handlers
   const handleToggleTask = async (taskId: string, completed: boolean) => {
@@ -194,13 +200,16 @@ const Dashboard = () => {
             <p className="mt-1 text-sm text-gray-600">Here's what's happening with your caregiving today.</p>
           </div>
           <div className="mt-4 md:mt-0 flex space-x-3">
-            <Button>
+            <Button onClick={() => setCareTaskModalOpen(true)}>
               <PlusIcon className="mr-2 h-4 w-4" />
               Add Care Task
             </Button>
-            <Button variant="outline">
+            <Button 
+              variant="outline"
+              onClick={() => setShowCalendarView(!showCalendarView)}
+            >
               <CalendarIcon className="mr-2 h-4 w-4" />
-              Manage Appointments
+              {showCalendarView ? "Hide Calendar" : "Manage Appointments"}
             </Button>
           </div>
         </div>
