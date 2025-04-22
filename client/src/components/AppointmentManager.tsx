@@ -385,7 +385,7 @@ const AppointmentManager = () => {
               {upcomingAppointments.map((appointment) => (
                 <div 
                   key={appointment.id} 
-                  className="bg-[#F3F0FF] px-4 py-3 rounded-xl shadow-sm border border-gray-200 hover:shadow-md transition-shadow duration-200"
+                  className="bg-white px-4 py-3 rounded-xl shadow-sm border border-gray-200 hover:shadow-md transition-shadow duration-200"
                 >
                   <div className="flex justify-between items-start">
                     <div>
