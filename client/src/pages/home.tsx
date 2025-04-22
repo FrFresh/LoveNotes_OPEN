@@ -18,16 +18,12 @@ const Home = () => {
                 A comprehensive platform designed to support family caregivers with the resources, tools, and community they need on their caregiving journey.
               </p>
               <div className="mt-10 sm:flex">
-                <Link href="/signup">
-                  <a className="w-full flex items-center justify-center px-8 py-3 border border-transparent text-base font-medium rounded-md text-white bg-primary hover:bg-primary-700 md:py-4 md:text-lg md:px-10">
-                    Get started
-                  </a>
+                <Link href="/signup" className="w-full flex items-center justify-center px-8 py-3 border border-transparent text-base font-medium rounded-md text-white bg-primary hover:bg-primary-700 md:py-4 md:text-lg md:px-10">
+                  Get started
                 </Link>
-                <Link href="#how-it-works">
-                  <a className="mt-3 sm:mt-0 sm:ml-3 w-full flex items-center justify-center px-8 py-3 border border-transparent text-base font-medium rounded-md text-primary bg-white hover:bg-gray-50 md:py-4 md:text-lg md:px-10">
-                    Learn more
-                  </a>
-                </Link>
+                <a href="#how-it-works" className="mt-3 sm:mt-0 sm:ml-3 w-full flex items-center justify-center px-8 py-3 border border-transparent text-base font-medium rounded-md text-primary bg-white hover:bg-gray-50 md:py-4 md:text-lg md:px-10">
+                  Learn more
+                </a>
               </div>
             </div>
             <div className="mt-12 lg:mt-0 lg:w-1/2">
@@ -207,15 +203,11 @@ const Home = () => {
             Join thousands of caregivers who have found relief, community, and resources with With Love.
           </p>
           <div className="mt-8 flex justify-center flex-wrap gap-4">
-            <Link href="/signup">
-              <a className="inline-flex items-center justify-center px-5 py-3 border border-transparent text-base font-medium rounded-md text-primary bg-white hover:bg-gray-50">
-                Create Free Account
-              </a>
+            <Link href="/signup" className="inline-flex items-center justify-center px-5 py-3 border border-transparent text-base font-medium rounded-md text-primary bg-white hover:bg-gray-50">
+              Create Free Account
             </Link>
-            <Link href="/login">
-              <a className="inline-flex items-center justify-center px-5 py-3 border border-transparent text-base font-medium rounded-md text-white bg-primary-700 hover:bg-primary-800">
-                Log In
-              </a>
+            <Link href="/login" className="inline-flex items-center justify-center px-5 py-3 border border-transparent text-base font-medium rounded-md text-white bg-primary-700 hover:bg-primary-800">
+              Log In
             </Link>
           </div>
         </div>
