@@ -70,8 +70,136 @@ const AppointmentManager = () => {
 
   if (error) {
     return (
-      <div className="p-4 text-red-500 border border-red-200 rounded">
-        <p>Error: {error}</p>
+      <div className="space-y-6">
+        <div className="flex justify-between items-center mb-4">
+          <div>
+            <h2 className="text-xl font-bold">Upcoming Appointments</h2>
+            <p className="text-sm text-gray-500">Manage your care schedule</p>
+          </div>
+          <Button 
+            onClick={() => setShowForm(!showForm)}
+            variant={showForm ? "outline" : "default"}
+            size="sm"
+            className="flex items-center"
+          >
+            {showForm ? (
+              <>
+                <XIcon className="w-4 h-4 mr-1" />
+                Cancel
+              </>
+            ) : (
+              <>
+                <PlusIcon className="w-4 h-4 mr-1" />
+                Add Appointment
+              </>
+            )}
+          </Button>
+        </div>
+
+        {showForm && (
+          <Card className="mb-8">
+            <CardHeader>
+              <CardTitle>New Appointment</CardTitle>
+              <CardDescription>Schedule a new appointment</CardDescription>
+            </CardHeader>
+            <form onSubmit={handleSubmit}>
+              <CardContent className="space-y-4">
+                <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+                  <div className="space-y-2">
+                    <Label htmlFor="title">Title</Label>
+                    <Input
+                      id="title"
+                      name="title"
+                      placeholder="Appointment title"
+                      value={formData.title}
+                      onChange={handleInputChange}
+                      required
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="location">Location</Label>
+                    <Input
+                      id="location"
+                      name="location"
+                      placeholder="Location"
+                      value={formData.location}
+                      onChange={handleInputChange}
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="date">Date</Label>
+                    <Input
+                      id="date"
+                      name="date"
+                      type="date"
+                      value={formData.date}
+                      onChange={handleInputChange}
+                      required
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="time">Time</Label>
+                    <Input
+                      id="time"
+                      name="time"
+                      type="time"
+                      value={formData.time}
+                      onChange={handleInputChange}
+                      required
+                    />
+                  </div>
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="description">Description</Label>
+                  <Textarea
+                    id="description"
+                    name="description"
+                    placeholder="Description of the appointment"
+                    value={formData.description}
+                    onChange={handleInputChange}
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="notes">Notes</Label>
+                  <Textarea
+                    id="notes"
+                    name="notes"
+                    placeholder="Additional notes"
+                    value={formData.notes}
+                    onChange={handleInputChange}
+                  />
+                </div>
+              </CardContent>
+              <CardFooter>
+                <Button type="submit" className="w-full">Save Appointment</Button>
+              </CardFooter>
+            </form>
+          </Card>
+        )}
+        
+        <div className="p-4 border border-red-100 bg-red-50 rounded-lg">
+          <div className="flex flex-col items-center text-center">
+            <XIcon className="h-8 w-8 text-red-500 mb-2" />
+            <h3 className="font-medium text-red-900">Error Loading Appointments</h3>
+            <p className="text-sm text-red-700 mt-1 mb-3">{error}</p>
+            <div className="flex space-x-3">
+              <Button 
+                variant="outline" 
+                size="sm"
+                onClick={() => window.location.reload()}
+              >
+                Refresh
+              </Button>
+              <Button 
+                variant="default" 
+                size="sm"
+                onClick={() => setShowForm(true)}
+              >
+                Add New Appointment
+              </Button>
+            </div>
+          </div>
+        </div>
       </div>
     );
   }
