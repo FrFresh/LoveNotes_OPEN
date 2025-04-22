@@ -5,7 +5,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter }
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
-import { Calendar, Clock, MapPin, Trash2, Edit, Check } from 'lucide-react';
+import { Calendar, Clock, MapPin, Trash2, Edit, Check, Plus as PlusIcon, X as XIcon } from 'lucide-react';
 
 const AppointmentManager = () => {
   const { 
@@ -78,13 +78,28 @@ const AppointmentManager = () => {
 
   return (
     <div className="space-y-6">
-      <div className="flex justify-between items-center">
-        <h2 className="text-2xl font-bold">Upcoming Appointments</h2>
+      <div className="flex justify-between items-center mb-4">
+        <div>
+          <h2 className="text-xl font-bold">Upcoming Appointments</h2>
+          <p className="text-sm text-gray-500">Manage your care schedule</p>
+        </div>
         <Button 
           onClick={() => setShowForm(!showForm)}
           variant={showForm ? "outline" : "default"}
+          size="sm"
+          className="flex items-center"
         >
-          {showForm ? 'Cancel' : 'Add Appointment'}
+          {showForm ? (
+            <>
+              <XIcon className="w-4 h-4 mr-1" />
+              Cancel
+            </>
+          ) : (
+            <>
+              <PlusIcon className="w-4 h-4 mr-1" />
+              Add Appointment
+            </>
+          )}
         </Button>
       </div>
 
@@ -183,46 +198,23 @@ const AppointmentManager = () => {
       ) : (
         <div className="grid gap-4 sm:grid-cols-1 md:grid-cols-2 lg:grid-cols-3">
           {upcomingAppointments.map((appointment) => (
-            <Card key={appointment.id} className="overflow-hidden">
-              <CardHeader className="pb-3">
-                <CardTitle className="text-lg font-bold">{appointment.title}</CardTitle>
-                <CardDescription className="flex items-center mt-1">
-                  <Calendar className="w-4 h-4 mr-1" />
-                  <span>{formatAppointmentDate(appointment.date)}</span>
-                  <span className="mx-1">•</span>
-                  <Clock className="w-4 h-4 mr-1" />
-                  <span>{appointment.time}</span>
-                </CardDescription>
-              </CardHeader>
-              <CardContent className="pb-3">
-                {appointment.location && (
-                  <div className="flex items-start mb-2 text-sm">
-                    <MapPin className="w-4 h-4 mr-2 mt-0.5 text-muted-foreground" />
-                    <span>{appointment.location}</span>
-                  </div>
-                )}
-                {appointment.description && (
-                  <p className="mt-2 text-sm">{appointment.description}</p>
-                )}
-                {appointment.notes && (
-                  <div className="mt-3 p-2 bg-muted rounded-md text-sm">
-                    <p className="font-medium mb-1">Notes:</p>
-                    <p>{appointment.notes}</p>
-                  </div>
-                )}
-              </CardContent>
-              <CardFooter className="flex justify-end space-x-2 border-t pt-3">
-                <Button 
-                  size="sm" 
-                  variant="outline" 
-                  className="flex items-center"
-                  onClick={() => appointment.id && handleDelete(appointment.id)}
-                >
-                  <Trash2 className="w-4 h-4 mr-1" />
-                  Delete
-                </Button>
-              </CardFooter>
-            </Card>
+            <div key={appointment.id} className="bg-white p-4 rounded-lg shadow-sm border border-gray-100">
+              <h3 className="font-semibold text-sm text-primary">{appointment.title}</h3>
+              <div className="text-gray-600 text-xs mt-1">
+                <p>🗓️ {formatAppointmentDate(appointment.date)} — {appointment.time}</p>
+                {appointment.location && <p>📍 {appointment.location}</p>}
+                {appointment.description && <p>📝 {appointment.description}</p>}
+                {appointment.notes && <p>🧾 {appointment.notes}</p>}
+              </div>
+              <Button 
+                size="sm" 
+                variant="ghost" 
+                className="mt-2 text-red-500 text-xs p-0 h-auto font-normal"
+                onClick={() => appointment.id && handleDelete(appointment.id)}
+              >
+                🗑️ Delete
+              </Button>
+            </div>
           ))}
         </div>
       )}
