@@ -1,6 +1,4 @@
-import React, { useState, useRef } from 'react';
-import FullCalendar from '@fullcalendar/react';
-import dayGridPlugin from '@fullcalendar/daygrid';
+import React, { useState } from 'react';
 import { FirebaseAppointment } from '@/services/appointmentService';
 import {
   Dialog,
@@ -11,7 +9,8 @@ import {
   DialogClose
 } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
-import { Calendar, Clock, MapPin, FileText, FileEdit, X } from 'lucide-react';
+import { Calendar, MapPin, FileText, FileEdit } from 'lucide-react';
+import SimpleCalendar from './SimpleCalendar';
 
 interface CalendarViewProps {
   appointments: FirebaseAppointment[];
@@ -20,7 +19,7 @@ interface CalendarViewProps {
 const CalendarView: React.FC<CalendarViewProps> = ({ appointments }) => {
   const [selectedAppointment, setSelectedAppointment] = useState<any>(null);
   const [isDialogOpen, setIsDialogOpen] = useState(false);
-  const calendarRef = useRef<any>(null);
+  const [selectedDate, setSelectedDate] = useState<Date | null>(null);
   
   // Format time to 12-hour format for display
   const formatTo12Hour = (timeString: string) => {
@@ -44,101 +43,38 @@ const CalendarView: React.FC<CalendarViewProps> = ({ appointments }) => {
     return new Date(dateString).toLocaleDateString(undefined, options);
   };
   
-  // Format appointments for the calendar
-  const formattedEvents = appointments.map(appointment => ({
-    title: appointment.title,
-    date: appointment.date, // Format: '2025-04-21'
-    id: appointment.id,
-    backgroundColor: getEventColor(appointment.title),
-    borderColor: getEventColor(appointment.title),
-    extendedProps: {
-      location: appointment.location,
-      time: appointment.time,
-      description: appointment.description,
-      notes: appointment.notes
-    }
-  }));
-
-  // Assign consistent colors based on appointment title
-  function getEventColor(title: string): string {
-    const colors = [
-      '#4f46e5', // indigo
-      '#0891b2', // cyan
-      '#059669', // emerald
-      '#d946ef', // fuchsia
-      '#f59e0b', // amber
-      '#8b5cf6', // violet
-      '#ec4899'  // pink
-    ];
+  // Handle date selection from the calendar
+  const handleDateSelect = (date: Date) => {
+    setSelectedDate(date);
     
-    // Simple hash function to get a consistent color based on title
-    let hash = 0;
-    for (let i = 0; i < title.length; i++) {
-      hash = title.charCodeAt(i) + ((hash << 5) - hash);
-    }
+    // Format the date to match the appointment date format (YYYY-MM-DD)
+    const year = date.getFullYear();
+    const month = String(date.getMonth() + 1).padStart(2, '0');
+    const day = String(date.getDate()).padStart(2, '0');
+    const dateString = `${year}-${month}-${day}`;
     
-    const index = Math.abs(hash) % colors.length;
-    return colors[index];
-  }
-
-  // Navigate to today
-  const handleTodayClick = () => {
-    if (calendarRef.current) {
-      const calendarApi = calendarRef.current.getApi();
-      calendarApi.today();
+    // Find appointments for the selected date
+    const appointmentsForDate = appointments.filter(app => app.date === dateString);
+    
+    if (appointmentsForDate.length > 0) {
+      // If there are appointments, show the first one
+      setSelectedAppointment({
+        ...appointmentsForDate[0],
+        date: dateString
+      });
+      setIsDialogOpen(true);
     }
   };
 
   return (
     <div className="mt-2">
-      <div className="mb-4 flex justify-end">
-        <Button 
-          variant="outline" 
-          size="sm" 
-          onClick={handleTodayClick}
-          className="flex items-center gap-1"
-        >
-          <Calendar className="h-4 w-4" />
-          <span>Today</span>
-        </Button>
-      </div>
-      
-      <div className="border rounded-lg p-4 shadow-sm bg-white">
-        <FullCalendar
-          ref={calendarRef}
-          plugins={[dayGridPlugin]}
-          initialView="dayGridMonth"
-          events={formattedEvents}
-          height="auto"
-          headerToolbar={{
-            left: 'prev,next',
-            center: 'title',
-            right: ''
-          }}
-          eventTimeFormat={{
-            hour: 'numeric',
-            minute: '2-digit',
-            meridiem: 'short'
-          }}
-          eventClick={(info) => {
-            // Set the selected appointment and open the dialog
-            setSelectedAppointment({
-              title: info.event.title,
-              date: info.event.startStr,
-              ...info.event.extendedProps
-            });
-            setIsDialogOpen(true);
-          }}
-          eventContent={(eventInfo) => {
-            return (
-              <div className="fc-event-main-content p-1">
-                <div className="text-xs font-medium truncate">{eventInfo.event.title}</div>
-                <div className="text-xs opacity-80">{formatTo12Hour(eventInfo.event.extendedProps.time)}</div>
-              </div>
-            );
-          }}
-          dayMaxEvents={3}
-        />
+      <div className="flex justify-center">
+        <div className="w-full max-w-md">
+          <SimpleCalendar 
+            appointments={appointments} 
+            onDateSelect={handleDateSelect}
+          />
+        </div>
       </div>
       
       {/* Appointment Details Dialog */}
