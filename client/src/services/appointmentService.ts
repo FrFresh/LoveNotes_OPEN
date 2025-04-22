@@ -1,0 +1,224 @@
+import { useState, useEffect } from 'react';
+import { 
+  ref, 
+  push, 
+  get, 
+  update, 
+  remove, 
+  onValue, 
+  off, 
+  DatabaseReference, 
+  DataSnapshot 
+} from 'firebase/database';
+import { realtimeDb } from '@/lib/firebase';
+import { useAuth } from '@/context/AuthContext';
+import { Appointment } from '@shared/schema';
+
+export interface AppointmentInput {
+  title: string;
+  date: string;
+  time: string;
+  location?: string;
+  notes?: string;
+}
+
+export const useAppointments = () => {
+  const { currentUser } = useAuth();
+  const [appointments, setAppointments] = useState<Appointment[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  // Subscribe to appointment changes when component mounts or user changes
+  useEffect(() => {
+    // Ensure we have a user
+    if (!currentUser) {
+      setAppointments([]);
+      setLoading(false);
+      return;
+    }
+
+    setLoading(true);
+    setError(null);
+
+    const appointmentsRef = ref(realtimeDb, `users/${currentUser.uid}/appointments`);
+    
+    // Setup real-time listener
+    const unsubscribe = onValue(
+      appointmentsRef,
+      (snapshot: DataSnapshot) => {
+        const appointmentsData = snapshot.val();
+        if (appointmentsData) {
+          // Convert object of objects to array of objects with id
+          const appointmentsList = Object.entries(appointmentsData).map(([id, data]) => ({
+            id,
+            ...(data as Omit<Appointment, 'id'>)
+          }));
+          
+          setAppointments(appointmentsList);
+        } else {
+          setAppointments([]);
+        }
+        setLoading(false);
+      },
+      (error) => {
+        console.error('Error fetching appointments:', error);
+        setError('Failed to load appointments. Please try again later.');
+        setLoading(false);
+      }
+    );
+
+    // Cleanup listener on unmount
+    return () => {
+      off(appointmentsRef);
+    };
+  }, [currentUser]);
+
+  // Add a new appointment
+  const addAppointment = async (appointmentData: AppointmentInput) => {
+    if (!currentUser) {
+      setError('You must be logged in to add appointments');
+      return null;
+    }
+
+    try {
+      const appointmentsRef = ref(realtimeDb, `users/${currentUser.uid}/appointments`);
+      const newAppointmentRef = await push(appointmentsRef, {
+        ...appointmentData,
+        userId: currentUser.uid,
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString()
+      });
+
+      // Also save to PostgreSQL for redundancy
+      try {
+        // Find the database user ID for the current Firebase user
+        const userResponse = await fetch(`/api/users/uid/${currentUser.uid}`);
+        if (userResponse.ok) {
+          const user = await userResponse.json();
+          
+          // Create a PostgreSQL compatible appointment
+          const dbAppointmentData = {
+            userId: user.id,
+            title: appointmentData.title,
+            date: appointmentData.date,
+            time: appointmentData.time,
+            location: appointmentData.location || '',
+            notes: appointmentData.notes || ''
+          };
+          
+          // Send to API
+          await fetch('/api/appointments', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(dbAppointmentData)
+          });
+        }
+      } catch (dbError) {
+        console.error('Error saving appointment to database:', dbError);
+        // Continue even if database save fails - we already have Firebase data
+      }
+
+      return newAppointmentRef.key;
+    } catch (error) {
+      console.error('Error adding appointment:', error);
+      setError('Failed to add appointment. Please try again.');
+      return null;
+    }
+  };
+
+  // Update an appointment
+  const updateAppointment = async (appointmentId: string, updates: Partial<AppointmentInput>) => {
+    if (!currentUser) {
+      setError('You must be logged in to update appointments');
+      return false;
+    }
+
+    try {
+      const appointmentRef = ref(realtimeDb, `users/${currentUser.uid}/appointments/${appointmentId}`);
+      
+      // First get the current data
+      const snapshot = await get(appointmentRef);
+      if (!snapshot.exists()) {
+        setError('Appointment not found');
+        return false;
+      }
+      
+      // Update with the new data
+      await update(appointmentRef, {
+        ...updates,
+        updatedAt: new Date().toISOString()
+      });
+
+      return true;
+    } catch (error) {
+      console.error('Error updating appointment:', error);
+      setError('Failed to update appointment. Please try again.');
+      return false;
+    }
+  };
+
+  // Delete an appointment
+  const removeAppointment = async (appointmentId: string) => {
+    if (!currentUser) {
+      setError('You must be logged in to delete appointments');
+      return false;
+    }
+
+    try {
+      const appointmentRef = ref(realtimeDb, `users/${currentUser.uid}/appointments/${appointmentId}`);
+      await remove(appointmentRef);
+      return true;
+    } catch (error) {
+      console.error('Error removing appointment:', error);
+      setError('Failed to remove appointment. Please try again.');
+      return false;
+    }
+  };
+
+  // Get upcoming appointments (today or later)
+  const getUpcomingAppointments = () => {
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    
+    return appointments
+      .filter(appointment => {
+        const appointmentDate = new Date(appointment.date);
+        appointmentDate.setHours(0, 0, 0, 0);
+        return appointmentDate >= today;
+      })
+      .sort((a, b) => {
+        // Sort by date first
+        const dateA = new Date(a.date);
+        const dateB = new Date(b.date);
+        const dateDiff = dateA.getTime() - dateB.getTime();
+        
+        // If same date, sort by time
+        if (dateDiff === 0) {
+          return a.time.localeCompare(b.time);
+        }
+        
+        return dateDiff;
+      });
+  };
+
+  // Format appointment date
+  const formatAppointmentDate = (dateString: string) => {
+    const options: Intl.DateTimeFormatOptions = { 
+      weekday: 'short', 
+      month: 'short', 
+      day: 'numeric' 
+    };
+    return new Date(dateString).toLocaleDateString(undefined, options);
+  };
+
+  return {
+    appointments,
+    upcomingAppointments: getUpcomingAppointments(),
+    loading,
+    error,
+    addAppointment,
+    updateAppointment,
+    removeAppointment,
+    formatAppointmentDate
+  };
+};

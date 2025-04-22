@@ -19,29 +19,29 @@ const Footer = () => {
           <div>
             <h3 className="text-sm font-semibold text-gray-300 uppercase tracking-wider">Platform</h3>
             <ul className="mt-4 space-y-2">
-              <li><Link href="/#features"><a className="text-gray-400 hover:text-white">Features</a></Link></li>
-              <li><Link href="/#how-it-works"><a className="text-gray-400 hover:text-white">How it Works</a></Link></li>
-              <li><Link href="/"><a className="text-gray-400 hover:text-white">Pricing</a></Link></li>
-              <li><Link href="/"><a className="text-gray-400 hover:text-white">FAQ</a></Link></li>
+              <li><a href="/#features" className="text-gray-400 hover:text-white">Features</a></li>
+              <li><a href="/#how-it-works" className="text-gray-400 hover:text-white">How it Works</a></li>
+              <li><a href="/" className="text-gray-400 hover:text-white">Pricing</a></li>
+              <li><a href="/" className="text-gray-400 hover:text-white">FAQ</a></li>
             </ul>
           </div>
           
           <div>
             <h3 className="text-sm font-semibold text-gray-300 uppercase tracking-wider">Company</h3>
             <ul className="mt-4 space-y-2">
-              <li><Link href="/#about"><a className="text-gray-400 hover:text-white">About</a></Link></li>
-              <li><Link href="/"><a className="text-gray-400 hover:text-white">Team</a></Link></li>
-              <li><Link href="/"><a className="text-gray-400 hover:text-white">Careers</a></Link></li>
-              <li><Link href="/"><a className="text-gray-400 hover:text-white">Contact</a></Link></li>
+              <li><a href="/#about" className="text-gray-400 hover:text-white">About</a></li>
+              <li><a href="/" className="text-gray-400 hover:text-white">Team</a></li>
+              <li><a href="/" className="text-gray-400 hover:text-white">Careers</a></li>
+              <li><a href="/" className="text-gray-400 hover:text-white">Contact</a></li>
             </ul>
           </div>
           
           <div>
             <h3 className="text-sm font-semibold text-gray-300 uppercase tracking-wider">Legal</h3>
             <ul className="mt-4 space-y-2">
-              <li><Link href="/"><a className="text-gray-400 hover:text-white">Privacy Policy</a></Link></li>
-              <li><Link href="/"><a className="text-gray-400 hover:text-white">Terms of Service</a></Link></li>
-              <li><Link href="/"><a className="text-gray-400 hover:text-white">Cookie Policy</a></Link></li>
+              <li><a href="/" className="text-gray-400 hover:text-white">Privacy Policy</a></li>
+              <li><a href="/" className="text-gray-400 hover:text-white">Terms of Service</a></li>
+              <li><a href="/" className="text-gray-400 hover:text-white">Cookie Policy</a></li>
             </ul>
           </div>
         </div>
