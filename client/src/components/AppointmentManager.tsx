@@ -216,7 +216,7 @@ const AppointmentManager = () => {
                   size="sm" 
                   variant="outline" 
                   className="flex items-center"
-                  onClick={() => handleDelete(appointment.id.toString())}
+                  onClick={() => appointment.id && handleDelete(appointment.id)}
                 >
                   <Trash2 className="w-4 h-4 mr-1" />
                   Delete

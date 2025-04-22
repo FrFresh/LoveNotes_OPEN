@@ -193,10 +193,14 @@ const Dashboard = () => {
             <h1 className="text-2xl font-bold text-gray-900">Welcome back, {firstName}</h1>
             <p className="mt-1 text-sm text-gray-600">Here's what's happening with your caregiving today.</p>
           </div>
-          <div className="mt-4 md:mt-0 flex">
+          <div className="mt-4 md:mt-0 flex space-x-3">
             <Button>
               <PlusIcon className="mr-2 h-4 w-4" />
               Add Care Task
+            </Button>
+            <Button variant="outline">
+              <CalendarIcon className="mr-2 h-4 w-4" />
+              Manage Appointments
             </Button>
           </div>
         </div>
@@ -204,76 +208,9 @@ const Dashboard = () => {
         {/* Dashboard Grid */}
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
           {/* 1. Upcoming Appointments Section */}
-          <Card>
-            <CardHeader className="pb-2">
-              <div className="flex items-center justify-between">
-                <CardTitle className="text-lg font-medium">Upcoming Appointments</CardTitle>
-                <span className="text-sm text-gray-500">{today}</span>
-              </div>
-            </CardHeader>
-            <CardContent>
-              <div className="space-y-4">
-                {/* Appointment 1 */}
-                <div className="bg-gray-50 p-3 rounded-md border-l-4 border-primary">
-                  <div className="flex items-start">
-                    <div className="flex-1">
-                      <p className="text-sm font-medium text-gray-900">Dr. Smith - Checkup</p>
-                      <p className="text-xs text-gray-500">Tomorrow, 11:30 AM</p>
-                      <p className="text-xs text-gray-500 mt-1">Memorial Hospital, Room 302</p>
-                    </div>
-                    <div className="flex items-center space-x-2">
-                      <Button variant="ghost" size="sm" className="h-8 w-8 p-0">
-                        <CalendarIcon className="h-4 w-4" />
-                      </Button>
-                    </div>
-                  </div>
-                </div>
-                
-                {/* Appointment 2 */}
-                <div className="bg-gray-50 p-3 rounded-md border-l-4 border-blue-500">
-                  <div className="flex items-start">
-                    <div className="flex-1">
-                      <p className="text-sm font-medium text-gray-900">Physical Therapy</p>
-                      <p className="text-xs text-gray-500">March 25, 3:00 PM</p>
-                      <p className="text-xs text-gray-500 mt-1">Wellness Center, 2nd Floor</p>
-                    </div>
-                    <div className="flex items-center space-x-2">
-                      <Button variant="ghost" size="sm" className="h-8 w-8 p-0">
-                        <CalendarIcon className="h-4 w-4" />
-                      </Button>
-                    </div>
-                  </div>
-                </div>
-                
-                {/* Appointment 3 */}
-                <div className="bg-gray-50 p-3 rounded-md border-l-4 border-purple-500">
-                  <div className="flex items-start">
-                    <div className="flex-1">
-                      <p className="text-sm font-medium text-gray-900">Nutritionist Consultation</p>
-                      <p className="text-xs text-gray-500">March 27, 2:00 PM</p>
-                      <p className="text-xs text-gray-500 mt-1">Virtual Meeting (Zoom)</p>
-                    </div>
-                    <div className="flex items-center space-x-2">
-                      <Button variant="ghost" size="sm" className="h-8 w-8 p-0">
-                        <CalendarIcon className="h-4 w-4" />
-                      </Button>
-                    </div>
-                  </div>
-                </div>
-              </div>
-              
-              <div className="mt-4 flex flex-col space-y-2">
-                <Button variant="outline" className="w-full">
-                  <CalendarIcon className="mr-2 h-4 w-4" />
-                  Sync Calendar
-                </Button>
-                <Button variant="outline" className="w-full">
-                  <PlusIcon className="mr-2 h-4 w-4" />
-                  Add Appointment
-                </Button>
-              </div>
-            </CardContent>
-          </Card>
+          <div className="lg:col-span-1">
+            <AppointmentManager />
+          </div>
           
           {/* 2. Daily Care Tasks Section */}
           <Card>

@@ -22,6 +22,7 @@ export interface FirebaseAppointment {
   location?: string;
   date: string; // ISO date string
   time: string; // Time string (e.g., "14:30")
+  notes?: string; // Additional notes
   createdAt?: string;
   updatedAt?: string;
 }
