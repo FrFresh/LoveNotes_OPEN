@@ -32,7 +32,7 @@ import { logoutUser } from "@/lib/auth";
 import { useToast } from "@/hooks/use-toast";
 import { useLocation } from "wouter";
 import { useTasks } from "@/services/taskService";
-import { useNotes } from "@/services/noteService";
+import { useFamilyNotes } from "@/services/familyNotesService";
 import { useUserProfile } from "@/services/profileService";
 import { useAppointments } from "@/services/appointmentService";
 import { format } from "date-fns";
@@ -53,7 +53,7 @@ const Dashboard = () => {
   const [newTaskPriority, setNewTaskPriority] = useState<"high" | "medium" | "low">("medium");
   
   // Notes state and handlers
-  const { notes, loading: notesLoading, error: notesError, addNote } = useNotes();
+  const { notes, loading: notesLoading, error: notesError, addNote } = useFamilyNotes();
   const [newNote, setNewNote] = useState("");
   const [submitting, setSubmitting] = useState(false);
   

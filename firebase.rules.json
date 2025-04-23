@@ -1,0 +1,35 @@
+{
+  "rules": {
+    "users": {
+      "$uid": {
+        // Grant read/write access to authenticated users accessing their own data
+        ".read": "$uid === auth.uid",
+        ".write": "$uid === auth.uid",
+        
+        // Family notes specific rules
+        "familyNotes": {
+          ".read": "$uid === auth.uid || root.child('users').child($uid).child('familyMembers').child(auth.uid).exists()",
+          ".write": "$uid === auth.uid || root.child('users').child($uid).child('familyMembers').child(auth.uid).exists()",
+          "$noteId": {
+            ".validate": "newData.hasChildren(['uid', 'authorName', 'content', 'createdAt'])",
+            "uid": {
+              ".validate": "newData.val() === auth.uid"
+            },
+            "authorName": {
+              ".validate": "newData.isString()"
+            },
+            "content": {
+              ".validate": "newData.isString() && newData.val().length <= 1000"
+            },
+            "createdAt": {
+              ".validate": "newData.isString()"
+            },
+            "$other": {
+              ".validate": false
+            }
+          }
+        }
+      }
+    }
+  }
+}
