@@ -45,6 +45,13 @@ function AppRouter() {
             <Footer />
           </ProtectedRoute>
         )} />
+        <Route path="/appointments/new" component={() => (
+          <ProtectedRoute>
+            <Navbar />
+            <NewAppointment />
+            <Footer />
+          </ProtectedRoute>
+        )} />
         <Route component={() => (
           <>
             <Navbar />

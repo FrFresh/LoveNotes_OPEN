@@ -26,7 +26,7 @@ import {
 } from "@/components/ui/popover";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/context/AuthContext";
-import { AppointmentInput } from "@/services/appointmentService";
+import { AppointmentInput, useAppointments } from "@/services/appointmentService";
 
 const formSchema = z.object({
   title: z.string().min(3, "Title must be at least 3 characters"),
@@ -47,6 +47,7 @@ const NewAppointment = () => {
   const [, navigate] = useLocation();
   const { toast } = useToast();
   const { currentUser } = useAuth();
+  const { addAppointment } = useAppointments();
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const form = useForm<FormValues>({
@@ -86,17 +87,19 @@ const NewAppointment = () => {
         notes: data.notes || "",
       };
       
-      // Note: We'll need to implement this function in appointmentService.ts
-      // For now, we'll just show a success toast and redirect
+      // Add the appointment to Firebase
+      const appointmentId = await addAppointment(appointmentData);
       
-      // await addAppointment(appointmentData);
-      
-      toast({
-        title: "Appointment created",
-        description: "Your appointment has been successfully added",
-      });
-      
-      navigate("/dashboard");
+      if (appointmentId) {
+        toast({
+          title: "Appointment created",
+          description: "Your appointment has been successfully added",
+        });
+        
+        navigate("/dashboard");
+      } else {
+        throw new Error("Failed to create appointment");
+      }
     } catch (error: any) {
       toast({
         title: "Error",
