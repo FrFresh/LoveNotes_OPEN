@@ -44,6 +44,8 @@ import CareTaskModal from "@/components/CareTaskModal";
 import SimpleCalendar from "@/components/SimpleCalendar";
 import CareTaskItem from "@/components/CareTaskItem";
 import CareTaskList from "@/components/CareTaskList";
+import SkeletonTaskCard from "@/components/SkeletonTaskCard";
+import SkeletonNoteCard from "@/components/SkeletonNoteCard";
 
 const Dashboard = () => {
   const { currentUser } = useAuth();
@@ -446,8 +448,10 @@ const Dashboard = () => {
             </CardHeader>
             <CardContent>
               {notesLoading ? (
-                <div className="flex justify-center items-center py-6">
-                  <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
+                <div>
+                  <SkeletonNoteCard />
+                  <SkeletonNoteCard />
+                  <SkeletonNoteCard />
                 </div>
               ) : notesError ? (
                 <div className="text-center py-4 text-red-500">
