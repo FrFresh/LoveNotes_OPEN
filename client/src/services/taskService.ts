@@ -238,14 +238,38 @@ export const useTasks = () => {
     }
 
     try {
+      // Update UI immediately for better user experience
+      setTasks(prevTasks => prevTasks.filter(task => task.id !== taskId));
+      
+      // Then delete from backend
       const success = await deleteCareTask(taskId);
-      if (success) {
-        setTasks(prevTasks => prevTasks.filter(task => task.id !== taskId));
+      
+      // Also try to delete from PostgreSQL if possible
+      try {
+        // Find the database user ID for the current Firebase user
+        const userResponse = await fetch(`/api/users/uid/${currentUser.uid}`);
+        if (userResponse.ok) {
+          const user = await userResponse.json();
+          
+          // Delete from database
+          await fetch(`/api/tasks/${taskId}`, {
+            method: 'DELETE'
+          });
+        }
+      } catch (dbError) {
+        console.error('Error deleting task from database:', dbError);
+        // Continue even if database delete fails - we already removed from Firebase
       }
+      
       return success;
     } catch (error) {
       console.error('Error deleting task:', error);
       setError('Failed to delete task. Please try again.');
+      
+      // Reload tasks in case of error to restore the correct state
+      const tasksData = await fetchTasks();
+      setTasks(tasksData);
+      
       return false;
     }
   };
@@ -274,9 +298,61 @@ export const useTasks = () => {
 
   // Function to archive a task
   const archiveTask = async (taskId: string) => {
-    // In this implementation, we'll just mark it as completed
-    // In a more complete implementation, we would move it to an archive collection
-    return updateTask(taskId, { completed: true });
+    if (!currentUser) {
+      setError('You must be logged in to archive tasks');
+      return false;
+    }
+    
+    try {
+      // First find the task
+      const taskToArchive = tasks.find(task => task.id === taskId);
+      if (!taskToArchive) {
+        setError('Task not found');
+        return false;
+      }
+      
+      // Update UI immediately for better user experience
+      setTasks(prevTasks => 
+        prevTasks.map(task => 
+          task.id === taskId ? { ...task, completed: true } : task
+        )
+      );
+      
+      // Then update in backend
+      const success = await updateCareTask(taskId, { completed: true });
+      
+      // Also try to update in PostgreSQL if possible
+      try {
+        // Find the database user ID for the current Firebase user
+        const userResponse = await fetch(`/api/users/uid/${currentUser.uid}`);
+        if (userResponse.ok) {
+          const user = await userResponse.json();
+          
+          // Update in database
+          await fetch(`/api/tasks/${taskId}`, {
+            method: 'PATCH',
+            headers: {
+              'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({ completed: true }),
+          });
+        }
+      } catch (dbError) {
+        console.error('Error archiving task in database:', dbError);
+        // Continue even if database update fails - we already updated Firebase
+      }
+      
+      return success;
+    } catch (error) {
+      console.error('Error archiving task:', error);
+      setError('Failed to archive task. Please try again.');
+      
+      // Reload tasks in case of error to restore the correct state
+      const tasksData = await fetchTasks();
+      setTasks(tasksData);
+      
+      return false;
+    }
   };
   
   return {
