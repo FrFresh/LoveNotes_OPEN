@@ -42,6 +42,7 @@ import AppointmentManager from "@/components/AppointmentManager";
 import EpicAppointments from "@/components/EpicAppointments";
 import CareTaskModal from "@/components/CareTaskModal";
 import SimpleCalendar from "@/components/SimpleCalendar";
+import CareTaskItem from "@/components/CareTaskItem";
 
 const Dashboard = () => {
   const { currentUser } = useAuth();
@@ -50,7 +51,16 @@ const Dashboard = () => {
   const [userMenuOpen, setUserMenuOpen] = useState(false);
   
   // Tasks state and handlers
-  const { tasks, loading: tasksLoading, error: tasksError, toggleTaskCompletion, addTask, refreshTasks } = useTasks();
+  const { 
+    tasks, 
+    loading: tasksLoading, 
+    error: tasksError, 
+    toggleTaskCompletion, 
+    addTask, 
+    refreshTasks,
+    deleteTask,
+    archiveTask
+  } = useTasks();
   const [addingTask, setAddingTask] = useState(false);
   const [newTaskTitle, setNewTaskTitle] = useState("");
   const [newTaskPriority, setNewTaskPriority] = useState<"high" | "medium" | "low">("medium");
@@ -320,36 +330,25 @@ const Dashboard = () => {
                       </div>
                     ) : (
                       tasks.map((task) => (
-                        <div key={task.id} className="bg-gray-50 p-3 rounded-md">
-                          <div className="flex items-start">
-                            <Checkbox 
-                              id={`task-${task.id}`} 
-                              className="mt-1"
-                              checked={task.completed}
-                              onCheckedChange={() => handleToggleTask(task.id!, task.completed)}
-                            />
-                            <div className="ml-3 flex-1">
-                              <label 
-                                htmlFor={`task-${task.id}`} 
-                                className={`text-sm font-medium ${task.completed ? 'text-gray-500 line-through' : 'text-gray-900'}`}
-                              >
-                                {task.title}
-                              </label>
-                              {task.description && (
-                                <p className="text-xs text-gray-500">
-                                  {task.date && format(task.date.toDate(), "h:mm a")} - {task.description}
-                                </p>
-                              )}
-                            </div>
-                            <span className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium
-                              ${task.priority === 'high' ? 'bg-green-100 text-green-800' : 
-                                task.priority === 'medium' ? 'bg-blue-100 text-blue-800' : 
-                                'bg-yellow-100 text-yellow-800'}`}>
-                              {task.priority === 'high' ? 'High Priority' : 
-                                task.priority === 'medium' ? 'Medium' : 'Low'}
-                            </span>
-                          </div>
-                        </div>
+                        <CareTaskItem 
+                          key={task.id}
+                          task={task}
+                          onComplete={(id) => handleToggleTask(id, task.completed)}
+                          onDelete={(id) => {
+                            deleteTask(id);
+                            toast({
+                              title: "Task deleted",
+                              description: "Care task has been removed",
+                            });
+                          }}
+                          onArchive={(id) => {
+                            archiveTask(id);
+                            toast({
+                              title: "Task archived",
+                              description: "Care task has been archived",
+                            });
+                          }}
+                        />
                       ))
                     )}
                     

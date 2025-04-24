@@ -272,6 +272,13 @@ export const useTasks = () => {
     });
   };
 
+  // Function to archive a task
+  const archiveTask = async (taskId: string) => {
+    // In this implementation, we'll just mark it as completed
+    // In a more complete implementation, we would move it to an archive collection
+    return updateTask(taskId, { completed: true });
+  };
+  
   return {
     tasks: getAllTasks(),
     todayTasks: getTodayTasks(),
@@ -280,7 +287,9 @@ export const useTasks = () => {
     addTask,
     updateTask,
     toggleTaskCompletion,
-    removeTask,
+    removeTask: removeTask, // This is the delete task function
+    archiveTask,
+    deleteTask: removeTask, // Alias for clarity
     refreshTasks: async () => {
       setLoading(true);
       const tasksData = await fetchTasks();
