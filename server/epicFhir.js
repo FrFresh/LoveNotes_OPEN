@@ -242,22 +242,27 @@ router.get('/callback', async (req, res) => {
  */
 router.get('/appointment/:id', async (req, res) => {
   try {
-    // Check if user is authenticated
-    if (!req.session.accessToken) {
-      return res.status(401).json({
-        success: false,
-        message: 'Authentication required. Please login first.',
-        redirectTo: '/login'
-      });
-    }
+    // If mock data mode is enabled, we'll skip authentication check for testing
+    if (USE_MOCK_DATA) {
+      console.log('Using mock data mode - bypassing authentication check for appointment details');
+    } else {
+      // Check if user is authenticated
+      if (!req.session.accessToken) {
+        return res.status(401).json({
+          success: false,
+          message: 'Authentication required. Please login first.',
+          redirectTo: '/login'
+        });
+      }
 
-    // Check if token is expired
-    if (req.session.tokenExpiry && req.session.tokenExpiry < Date.now()) {
-      return res.status(401).json({
-        success: false,
-        message: 'Session expired. Please login again.',
-        redirectTo: '/login'
-      });
+      // Check if token is expired
+      if (req.session.tokenExpiry && req.session.tokenExpiry < Date.now()) {
+        return res.status(401).json({
+          success: false,
+          message: 'Session expired. Please login again.',
+          redirectTo: '/login'
+        });
+      }
     }
 
     const appointmentId = req.params.id;
@@ -330,22 +335,27 @@ router.get('/appointment/:id', async (req, res) => {
  */
 router.get('/appointments', async (req, res) => {
   try {
-    // Check if user is authenticated
-    if (!req.session.accessToken) {
-      return res.status(401).json({
-        success: false,
-        message: 'Authentication required. Please login first.',
-        redirectTo: '/login'
-      });
-    }
+    // If mock data mode is enabled, we'll skip authentication check for testing
+    if (USE_MOCK_DATA) {
+      console.log('Using mock data mode - bypassing authentication check for appointments');
+    } else {
+      // Check if user is authenticated
+      if (!req.session.accessToken) {
+        return res.status(401).json({
+          success: false,
+          message: 'Authentication required. Please login first.',
+          redirectTo: '/login'
+        });
+      }
 
-    // Check if token is expired
-    if (req.session.tokenExpiry && req.session.tokenExpiry < Date.now()) {
-      return res.status(401).json({
-        success: false,
-        message: 'Session expired. Please login again.',
-        redirectTo: '/login'
-      });
+      // Check if token is expired
+      if (req.session.tokenExpiry && req.session.tokenExpiry < Date.now()) {
+        return res.status(401).json({
+          success: false,
+          message: 'Session expired. Please login again.',
+          redirectTo: '/login'
+        });
+      }
     }
     
     // If mock data mode is enabled, return mock appointments data
