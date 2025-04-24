@@ -28,19 +28,21 @@ export const useTasks = () => {
             id: 'task1',
             uid: 'dev-user',
             title: 'Morning Medication',
-            description: 'Blood pressure pills, vitamin D',
+            description: 'Give 20mg Lisinopril before breakfast',
             date: Timestamp.fromDate(new Date()),
             completed: false,
             priority: 'high' as const,
+            createdAt: Timestamp.fromDate(new Date())
           },
           {
             id: 'task2',
             uid: 'dev-user',
-            title: 'Light Exercise',
-            description: '15 minute walk in the garden',
+            title: 'Walk around the block',
+            description: '15-minute walk to help circulation',
             date: Timestamp.fromDate(new Date()),
             completed: false,
             priority: 'medium' as const,
+            createdAt: Timestamp.fromDate(new Date())
           },
           {
             id: 'task3',
@@ -50,6 +52,7 @@ export const useTasks = () => {
             date: Timestamp.fromDate(new Date()),
             completed: false,
             priority: 'high' as const,
+            createdAt: Timestamp.fromDate(new Date())
           },
           {
             id: 'task4',
@@ -59,6 +62,7 @@ export const useTasks = () => {
             date: Timestamp.fromDate(new Date()),
             completed: false,
             priority: 'high' as const,
+            createdAt: Timestamp.fromDate(new Date())
           },
           {
             id: 'task5',
@@ -68,6 +72,7 @@ export const useTasks = () => {
             date: Timestamp.fromDate(new Date()),
             completed: false,
             priority: 'low' as const,
+            createdAt: Timestamp.fromDate(new Date())
           }
         ];
       }
