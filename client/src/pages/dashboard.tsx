@@ -49,10 +49,11 @@ const Dashboard = () => {
   const [userMenuOpen, setUserMenuOpen] = useState(false);
   
   // Tasks state and handlers
-  const { tasks, loading: tasksLoading, error: tasksError, toggleTaskCompletion } = useTasks();
+  const { tasks, loading: tasksLoading, error: tasksError, toggleTaskCompletion, addTask, refreshTasks } = useTasks();
   const [addingTask, setAddingTask] = useState(false);
   const [newTaskTitle, setNewTaskTitle] = useState("");
   const [newTaskPriority, setNewTaskPriority] = useState<"high" | "medium" | "low">("medium");
+  const [savingTask, setSavingTask] = useState(false);
   
   // Notes state and handlers
   const { notes, loading: notesLoading, error: notesError, addNote } = useFamilyNotes();
@@ -71,6 +72,48 @@ const Dashboard = () => {
   // Task handlers
   const handleToggleTask = async (taskId: string, completed: boolean) => {
     await toggleTaskCompletion(taskId, !completed);
+  };
+  
+  // Handle adding a new task in the dashboard
+  const handleAddTask = async () => {
+    if (!newTaskTitle.trim()) return;
+    
+    setSavingTask(true);
+    try {
+      // Create task object
+      const newTask = {
+        title: newTaskTitle,
+        description: '',
+        priority: newTaskPriority,
+        date: Timestamp.fromDate(new Date()),
+        completed: false
+      };
+      
+      // Add the task
+      await addTask(newTask);
+      
+      // Reset form and close add task panel
+      setNewTaskTitle('');
+      setNewTaskPriority('medium');
+      setAddingTask(false);
+      
+      // Refresh tasks list without reloading the page
+      await refreshTasks();
+      
+      toast({
+        title: "Task added",
+        description: "Your care task has been successfully added"
+      });
+    } catch (error) {
+      console.error("Error adding task:", error);
+      toast({
+        title: "Error",
+        description: "Failed to create task. Please try again.",
+        variant: "destructive"
+      });
+    } finally {
+      setSavingTask(false);
+    }
   };
   
   // Note handlers
