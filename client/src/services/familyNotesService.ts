@@ -41,6 +41,29 @@ export const useFamilyNotes = () => {
     
     const notesRef = getNotesRef();
     if (!notesRef) {
+      // Return mock notes for development
+      if (process.env.NODE_ENV === 'development') {
+        const mockNotes: FamilyNote[] = [
+          {
+            id: 'note-1',
+            uid: 'dev-user',
+            authorName: 'Francis Rutledge III',
+            content: 'Mom seems a bit tired this morning. Keeping things light today.',
+            createdAt: 'Today, 9:00 AM' // Use exact string from provided data
+          },
+          {
+            id: 'note-2',
+            uid: 'dev-user',
+            authorName: 'Francis Rutledge III',
+            content: 'She finished dinner and watched her favorite show. No issues.',
+            createdAt: 'Yesterday, 7:45 PM' // Use exact string from provided data
+          }
+        ];
+        setNotes(mockNotes);
+        setLoading(false);
+        return;
+      }
+      
       setNotes([]);
       setLoading(false);
       return;

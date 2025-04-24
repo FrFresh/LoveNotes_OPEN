@@ -173,6 +173,12 @@ const Dashboard = () => {
   const formatDate = (timestamp: any) => {
     if (!timestamp) return 'Unknown date';
     
+    // If the timestamp is already formatted in our desired format, return it
+    if (typeof timestamp === 'string' && 
+        (timestamp.startsWith('Today') || timestamp.startsWith('Yesterday'))) {
+      return timestamp;
+    }
+    
     const date = timestamp instanceof Date 
       ? timestamp 
       : timestamp.toDate ? timestamp.toDate() : new Date(timestamp);
