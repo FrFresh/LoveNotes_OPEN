@@ -29,7 +29,7 @@ interface CareTaskModalProps {
 }
 
 const CareTaskModal: React.FC<CareTaskModalProps> = ({ isOpen, onClose }) => {
-  const { addTask } = useTasks();
+  const { addTask, refreshTasks } = useTasks();
   const { toast } = useToast();
   const [isSubmitting, setIsSubmitting] = useState(false);
   
@@ -83,6 +83,9 @@ const CareTaskModal: React.FC<CareTaskModalProps> = ({ isOpen, onClose }) => {
           title: "Success",
           description: "Care task created successfully",
         });
+        
+        // Update tasks list immediately for UI animation
+        refreshTasks();
         
         // Reset form
         setFormData({

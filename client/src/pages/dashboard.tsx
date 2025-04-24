@@ -114,8 +114,8 @@ const Dashboard = () => {
         setNewTaskPriority('medium');
         setAddingTask(false);
         
-        // Manually add to state to ensure immediate UI update with animation
-        setTasks(prev => [...prev, createdTask]);
+        // Manually add to state to ensure immediate UI update with animation  
+        refreshTasks(); // Use the refreshTasks function to update the state properly
         
         toast({
           title: "Task added",
