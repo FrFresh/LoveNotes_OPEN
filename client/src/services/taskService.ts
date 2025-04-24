@@ -366,6 +366,7 @@ export const useTasks = () => {
     removeTask: removeTask, // This is the delete task function
     archiveTask,
     deleteTask: removeTask, // Alias for clarity
+    setTasks, // Export the setTasks function for direct state updates
     refreshTasks: async () => {
       setLoading(true);
       const tasksData = await fetchTasks();

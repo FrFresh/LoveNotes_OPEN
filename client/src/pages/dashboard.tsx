@@ -92,8 +92,8 @@ const Dashboard = () => {
     
     setSavingTask(true);
     try {
-      // Create task object (matches the expected parameter format in taskService.ts)
-      const newTask = {
+      // Create task object with all required fields
+      const taskData = {
         title: newTaskTitle,
         description: '',
         priority: newTaskPriority,
@@ -101,19 +101,21 @@ const Dashboard = () => {
         completed: false
       };
       
-      console.log("Adding task:", newTask);
+      console.log("Creating new task:", taskData);
       
-      // Add the task - addTask returns the created task, not a boolean
-      const createdTask = await addTask(newTask);
+      // First add to Firebase directly to get immediate UI update
+      const createdTask = await addTask(taskData);
       
       if (createdTask) {
+        console.log("Task created successfully:", createdTask);
+        
         // Reset form and close add task panel
         setNewTaskTitle('');
         setNewTaskPriority('medium');
         setAddingTask(false);
         
-        // Refresh tasks list without reloading the page
-        await refreshTasks();
+        // Manually add to state to ensure immediate UI update with animation
+        setTasks(prev => [...prev, createdTask]);
         
         toast({
           title: "Task added",

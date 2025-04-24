@@ -21,6 +21,7 @@ import {
 } from "@/components/ui/select";
 import { useTasks } from '@/services/taskService';
 import { Timestamp } from 'firebase/firestore';
+import { useToast } from '@/hooks/use-toast';
 
 interface CareTaskModalProps {
   isOpen: boolean;
@@ -29,6 +30,8 @@ interface CareTaskModalProps {
 
 const CareTaskModal: React.FC<CareTaskModalProps> = ({ isOpen, onClose }) => {
   const { addTask } = useTasks();
+  const { toast } = useToast();
+  const [isSubmitting, setIsSubmitting] = useState(false);
   
   const [formData, setFormData] = useState({
     title: '',
@@ -49,11 +52,24 @@ const CareTaskModal: React.FC<CareTaskModalProps> = ({ isOpen, onClose }) => {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     
+    if (!formData.title.trim()) {
+      toast({
+        title: "Error",
+        description: "Please enter a task title",
+        variant: "destructive"
+      });
+      return;
+    }
+    
+    setIsSubmitting(true);
+    
     try {
+      console.log("Creating task from modal:", formData);
+      
       // Convert date string to Date and then to Timestamp
       const dateObj = new Date(formData.date);
       
-      await addTask({
+      const createdTask = await addTask({
         title: formData.title,
         description: formData.description,
         priority: formData.priority as 'high' | 'medium' | 'low',
@@ -61,18 +77,35 @@ const CareTaskModal: React.FC<CareTaskModalProps> = ({ isOpen, onClose }) => {
         completed: false
       });
       
-      // Reset form
-      setFormData({
-        title: '',
-        description: '',
-        priority: 'medium',
-        date: new Date().toISOString().split('T')[0]
-      });
-      
-      // Close modal
-      onClose();
+      if (createdTask) {
+        // Task created successfully
+        toast({
+          title: "Success",
+          description: "Care task created successfully",
+        });
+        
+        // Reset form
+        setFormData({
+          title: '',
+          description: '',
+          priority: 'medium',
+          date: new Date().toISOString().split('T')[0]
+        });
+        
+        // Close modal
+        onClose();
+      } else {
+        throw new Error("Failed to create task");
+      }
     } catch (error) {
       console.error('Error creating task:', error);
+      toast({
+        title: "Error",
+        description: "Failed to create task. Please try again.",
+        variant: "destructive"
+      });
+    } finally {
+      setIsSubmitting(false);
     }
   };
   
@@ -146,9 +179,18 @@ const CareTaskModal: React.FC<CareTaskModalProps> = ({ isOpen, onClose }) => {
           
           <DialogFooter>
             <DialogClose asChild>
-              <Button variant="outline" type="button">Cancel</Button>
+              <Button variant="outline" type="button" disabled={isSubmitting}>Cancel</Button>
             </DialogClose>
-            <Button type="submit">Create Task</Button>
+            <Button type="submit" disabled={isSubmitting}>
+              {isSubmitting ? (
+                <>
+                  <div className="mr-2 h-4 w-4 animate-spin rounded-full border-2 border-b-transparent"></div>
+                  Saving...
+                </>
+              ) : (
+                'Create Task'
+              )}
+            </Button>
           </DialogFooter>
         </form>
       </DialogContent>
