@@ -75,7 +75,7 @@ const CareTaskModal: React.FC<CareTaskModalProps> = ({ isOpen, onClose }) => {
         description: formData.description,
         priority: formData.priority as 'high' | 'medium' | 'low',
         date: Timestamp.fromDate(dateObj),
-        time: formData.time ? formData.time : null,
+        time: formData.time || undefined,
         completed: false
       });
       

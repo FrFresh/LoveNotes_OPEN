@@ -35,6 +35,7 @@ export interface CareTask {
   title: string;
   description?: string;
   date: Timestamp;
+  time?: string; // Time in 12-hour or 24-hour format, e.g. "8:00 AM" or "14:30"
   completed: boolean;
   priority: 'high' | 'medium' | 'low';
   createdAt?: Timestamp;

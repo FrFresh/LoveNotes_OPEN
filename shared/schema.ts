@@ -41,6 +41,7 @@ export const careTasks = pgTable("care_tasks", {
   title: text("title").notNull(),
   description: text("description"),
   date: timestamp("date").notNull(),
+  time: text("time"), // Adding time field as text to store formatted time
   completed: boolean("completed").default(false),
   priority: priorityEnum("priority").default('medium'),
   createdAt: timestamp("created_at").defaultNow().notNull(),
