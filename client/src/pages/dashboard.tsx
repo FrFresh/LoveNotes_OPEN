@@ -230,7 +230,7 @@ const Dashboard = () => {
             </CardHeader>
             <CardContent>
               <div className="flex justify-center">
-                <SimpleCalendar appointments={[...epicAppointments, ...(appointments || [])]} />
+                <SimpleCalendar appointments={epicAppointments} />
               </div>
             </CardContent>
           </Card>
