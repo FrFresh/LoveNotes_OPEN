@@ -7,7 +7,15 @@ import {
   updateCareTask, 
   deleteCareTask 
 } from '@/lib/firestore';
-import { Timestamp } from 'firebase/firestore';
+import { 
+  Timestamp, 
+  collection, 
+  query, 
+  where, 
+  orderBy, 
+  onSnapshot 
+} from 'firebase/firestore';
+import { db } from '@/lib/firebase';
 import { apiRequest } from '@/lib/queryClient';
 import { CareTask as DbCareTask } from '@shared/schema';
 
@@ -131,22 +139,106 @@ export const useTasks = () => {
 
   // Load tasks on component mount or when user changes
   useEffect(() => {
-    const loadTasks = async () => {
-      setLoading(true);
-      setError(null);
-      
-      try {
-        const tasksData = await fetchTasks();
-        setTasks(tasksData);
-      } catch (err) {
-        console.error('Error in loadTasks:', err);
-        setError('Failed to load tasks');
-      } finally {
-        setLoading(false);
+    setLoading(true);
+    setError(null);
+    
+    if (!currentUser) {
+      // Return placeholder data when not authenticated (for development)
+      if (process.env.NODE_ENV === 'development') {
+        setTasks([
+          {
+            id: 'task1',
+            uid: 'dev-user',
+            title: 'Morning Medication',
+            description: 'Give 20mg Lisinopril before breakfast',
+            date: Timestamp.fromDate(new Date()),
+            time: '8:00 AM',
+            completed: false,
+            priority: 'high' as const,
+            createdAt: Timestamp.fromDate(new Date())
+          },
+          {
+            id: 'task2',
+            uid: 'dev-user',
+            title: 'Walk around the block',
+            description: '15-minute walk to help circulation',
+            date: Timestamp.fromDate(new Date()),
+            time: '4:00 PM',
+            completed: false,
+            priority: 'medium' as const,
+            createdAt: Timestamp.fromDate(new Date())
+          }
+        ]);
+      } else {
+        setTasks([]);
       }
-    };
-
-    loadTasks();
+      setLoading(false);
+      return;
+    }
+    
+    try {
+      // Set up real-time listener for Firebase tasks
+      const tasksRef = collection(db, 'careTasks');
+      const q = query(
+        tasksRef,
+        where('uid', '==', currentUser.uid),
+        orderBy('date', 'asc')
+      );
+      
+      // Subscribe to real-time updates
+      const unsubscribe = onSnapshot(q, async (snapshot) => {
+        const firebaseTasks = snapshot.docs.map(doc => ({ ...doc.data(), id: doc.id }) as CareTask);
+        
+        // Also try to get tasks from PostgreSQL
+        let postgresTasks: CareTask[] = [];
+        try {
+          // Get the database user by Firebase UID
+          const userResponse = await fetch(`/api/users/uid/${currentUser.uid}`);
+          if (userResponse.ok) {
+            const user = await userResponse.json();
+            // Get tasks for this user from PostgreSQL
+            const tasksResponse = await fetch(`/api/users/${user.id}/tasks`);
+            if (tasksResponse.ok) {
+              const dbTasks: DbCareTask[] = await tasksResponse.json();
+              postgresTasks = dbTasks.map(task => ({
+                id: task.id.toString(),
+                uid: currentUser.uid,
+                title: task.title,
+                description: task.description || '',
+                date: Timestamp.fromDate(new Date(task.date)),
+                time: task.time || undefined,
+                completed: task.completed || false,
+                priority: task.priority || 'medium',
+              }));
+            }
+          }
+        } catch (dbError) {
+          console.error('Error fetching tasks from database:', dbError);
+        }
+        
+        // Combine tasks from both sources
+        const combinedTasks = [...firebaseTasks];
+        postgresTasks.forEach(pgTask => {
+          if (!combinedTasks.some(fbTask => fbTask.title === pgTask.title)) {
+            combinedTasks.push(pgTask);
+          }
+        });
+        
+        setTasks(combinedTasks);
+        setLoading(false);
+      }, (error) => {
+        console.error('Error in Firestore listener:', error);
+        setError('Failed to load tasks');
+        setLoading(false);
+      });
+      
+      // Clean up listener on unmount
+      return () => unsubscribe();
+    } catch (err) {
+      console.error('Error setting up task listener:', err);
+      setError('Failed to load tasks');
+      setLoading(false);
+    }
   }, [currentUser]);
 
   // Add a new task
@@ -180,6 +272,7 @@ export const useTasks = () => {
             date: taskData.date instanceof Timestamp 
               ? taskData.date.toDate().toISOString() 
               : new Date(taskData.date).toISOString(),
+            time: taskData.time,
             completed: taskData.completed || false,
             priority: taskData.priority || 'medium'
           };
