@@ -213,6 +213,13 @@ const Dashboard = () => {
               Add Care Task
             </Button>
             <Button 
+              onClick={() => navigate("/appointments/new")}
+              variant="default"
+            >
+              <PlusIcon className="mr-2 h-4 w-4" />
+              Add Appointment
+            </Button>
+            <Button 
               variant="outline"
               onClick={() => setShowCalendarView(!showCalendarView)}
             >

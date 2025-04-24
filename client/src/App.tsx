@@ -10,6 +10,7 @@ import Footer from "@/components/Footer";
 import Home from "@/pages/home";
 import AuthPage from "@/pages/AuthPage";
 import Dashboard from "@/pages/dashboard";
+import NewAppointment from "@/pages/appointments/new";
 import NotFound from "@/pages/not-found";
 
 function AppRouter() {
