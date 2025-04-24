@@ -18,6 +18,7 @@ import {
 import { db } from '@/lib/firebase';
 import { apiRequest } from '@/lib/queryClient';
 import { CareTask as DbCareTask } from '@shared/schema';
+import { dummyCareTasks } from '@/lib/dummyData';
 
 // Hook for managing care tasks
 export const useTasks = () => {
@@ -33,55 +34,58 @@ export const useTasks = () => {
       if (process.env.NODE_ENV === 'development') {
         return [
           {
-            id: 'task1',
+            id: 'task-001',
             uid: 'dev-user',
-            title: 'Morning Medication',
-            description: 'Give 20mg Lisinopril before breakfast',
+            title: 'Care Task #1',
+            description: 'Perform caregiving task #1 like assisting with walking or medication.',
             date: Timestamp.fromDate(new Date()),
-            time: '8:00 AM',
+            time: '08:00 AM',
             completed: false,
-            priority: 'high' as const,
+            priority: 'low' as const,
             createdAt: Timestamp.fromDate(new Date())
           },
           {
-            id: 'task2',
+            id: 'task-002',
             uid: 'dev-user',
-            title: 'Walk around the block',
-            description: '15-minute walk to help circulation',
+            title: 'Care Task #2',
+            description: 'Perform caregiving task #2 like assisting with walking or medication.',
             date: Timestamp.fromDate(new Date()),
-            time: '4:00 PM',
+            time: '10:00 AM',
             completed: false,
             priority: 'medium' as const,
             createdAt: Timestamp.fromDate(new Date())
           },
           {
-            id: 'task3',
+            id: 'task-003',
             uid: 'dev-user',
-            title: 'Afternoon Medication',
-            description: 'Pain reliever, anti-inflammatory',
+            title: 'Care Task #3',
+            description: 'Perform caregiving task #3 like assisting with walking or medication.',
             date: Timestamp.fromDate(new Date()),
+            time: '12:00 PM',
             completed: false,
             priority: 'high' as const,
             createdAt: Timestamp.fromDate(new Date())
           },
           {
-            id: 'task4',
+            id: 'task-004',
             uid: 'dev-user',
-            title: 'Evening Medication',
-            description: 'Sleep aid, heart medication',
+            title: 'Care Task #4',
+            description: 'Perform caregiving task #4 like assisting with walking or medication.',
             date: Timestamp.fromDate(new Date()),
+            time: '02:00 PM',
             completed: false,
-            priority: 'high' as const,
+            priority: 'medium' as const,
             createdAt: Timestamp.fromDate(new Date())
           },
           {
-            id: 'task5',
+            id: 'task-005',
             uid: 'dev-user',
-            title: 'Hydration Check',
-            description: 'Ensure 8 glasses of water',
+            title: 'Care Task #5',
+            description: 'Perform caregiving task #5 like assisting with walking or medication.',
             date: Timestamp.fromDate(new Date()),
+            time: '04:00 PM',
             completed: false,
-            priority: 'low' as const,
+            priority: 'high' as const,
             createdAt: Timestamp.fromDate(new Date())
           }
         ];
@@ -112,6 +116,7 @@ export const useTasks = () => {
               title: task.title,
               description: task.description || '',
               date: Timestamp.fromDate(new Date(task.date)),
+              time: task.time || undefined,
               completed: task.completed || false,
               priority: task.priority || 'medium',
             }));
