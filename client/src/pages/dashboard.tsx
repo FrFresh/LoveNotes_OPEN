@@ -92,7 +92,7 @@ const Dashboard = () => {
     
     setSavingTask(true);
     try {
-      // Create task object
+      // Create task object (matches the expected parameter format in taskService.ts)
       const newTask = {
         title: newTaskTitle,
         description: '',
@@ -101,21 +101,27 @@ const Dashboard = () => {
         completed: false
       };
       
-      // Add the task
-      await addTask(newTask);
+      console.log("Adding task:", newTask);
       
-      // Reset form and close add task panel
-      setNewTaskTitle('');
-      setNewTaskPriority('medium');
-      setAddingTask(false);
+      // Add the task - addTask returns the created task, not a boolean
+      const createdTask = await addTask(newTask);
       
-      // Refresh tasks list without reloading the page
-      await refreshTasks();
-      
-      toast({
-        title: "Task added",
-        description: "Your care task has been successfully added"
-      });
+      if (createdTask) {
+        // Reset form and close add task panel
+        setNewTaskTitle('');
+        setNewTaskPriority('medium');
+        setAddingTask(false);
+        
+        // Refresh tasks list without reloading the page
+        await refreshTasks();
+        
+        toast({
+          title: "Task added",
+          description: "Your care task has been successfully added"
+        });
+      } else {
+        throw new Error("Failed to add task");
+      }
     } catch (error) {
       console.error("Error adding task:", error);
       toast({
