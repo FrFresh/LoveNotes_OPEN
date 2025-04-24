@@ -30,6 +30,7 @@ export const useTasks = () => {
             title: 'Morning Medication',
             description: 'Give 20mg Lisinopril before breakfast',
             date: Timestamp.fromDate(new Date()),
+            time: '8:00 AM',
             completed: false,
             priority: 'high' as const,
             createdAt: Timestamp.fromDate(new Date())
@@ -40,6 +41,7 @@ export const useTasks = () => {
             title: 'Walk around the block',
             description: '15-minute walk to help circulation',
             date: Timestamp.fromDate(new Date()),
+            time: '4:00 PM',
             completed: false,
             priority: 'medium' as const,
             createdAt: Timestamp.fromDate(new Date())

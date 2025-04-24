@@ -80,7 +80,10 @@ export default function CareTaskItem({ task, onComplete, onDelete, onArchive }: 
               {task.title}
             </label>
             <div className="ml-2 flex items-center">
-              <span className="text-xs text-gray-500 mr-2">{formatTaskDate(task.date)}</span>
+              <span className="text-xs text-gray-500 mr-2">
+                {formatTaskDate(task.date)}
+                {task.time && <span className="ml-1">• {task.time}</span>}
+              </span>
               <Badge 
                 variant="outline" 
                 className={`text-xs ${getPriorityColor(task.priority)}`}

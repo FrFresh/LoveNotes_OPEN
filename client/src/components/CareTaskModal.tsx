@@ -37,7 +37,8 @@ const CareTaskModal: React.FC<CareTaskModalProps> = ({ isOpen, onClose }) => {
     title: '',
     description: '',
     priority: 'medium',
-    date: new Date().toISOString().split('T')[0] // Today's date in YYYY-MM-DD format
+    date: new Date().toISOString().split('T')[0], // Today's date in YYYY-MM-DD format
+    time: ''
   });
   
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
@@ -74,6 +75,7 @@ const CareTaskModal: React.FC<CareTaskModalProps> = ({ isOpen, onClose }) => {
         description: formData.description,
         priority: formData.priority as 'high' | 'medium' | 'low',
         date: Timestamp.fromDate(dateObj),
+        time: formData.time ? formData.time : null,
         completed: false
       });
       
@@ -92,7 +94,8 @@ const CareTaskModal: React.FC<CareTaskModalProps> = ({ isOpen, onClose }) => {
           title: '',
           description: '',
           priority: 'medium',
-          date: new Date().toISOString().split('T')[0]
+          date: new Date().toISOString().split('T')[0],
+          time: ''
         });
         
         // Close modal
@@ -136,7 +139,7 @@ const CareTaskModal: React.FC<CareTaskModalProps> = ({ isOpen, onClose }) => {
               />
             </div>
             
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-3 gap-4">
               <div className="space-y-2">
                 <Label htmlFor="date">Due Date</Label>
                 <Input
@@ -146,6 +149,18 @@ const CareTaskModal: React.FC<CareTaskModalProps> = ({ isOpen, onClose }) => {
                   value={formData.date}
                   onChange={handleInputChange}
                   required
+                />
+              </div>
+              
+              <div className="space-y-2">
+                <Label htmlFor="time">Time</Label>
+                <Input
+                  id="time"
+                  name="time"
+                  type="time"
+                  value={formData.time}
+                  onChange={handleInputChange}
+                  placeholder="Select time"
                 />
               </div>
               
