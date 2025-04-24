@@ -1,5 +1,6 @@
 import { AnimatePresence, motion } from "framer-motion";
 import CareTaskItem from "./CareTaskItem";
+import SkeletonTaskCard from "./SkeletonTaskCard";
 import { CareTask } from "@/lib/firestore";
 
 interface CareTaskListProps {
@@ -7,9 +8,20 @@ interface CareTaskListProps {
   onComplete: (id: string) => void;
   onDelete?: (id: string) => void;
   onArchive?: (id: string) => void;
+  loading?: boolean;
 }
 
-const CareTaskList = ({ tasks, onComplete, onDelete, onArchive }: CareTaskListProps) => {
+const CareTaskList = ({ tasks, onComplete, onDelete, onArchive, loading = false }: CareTaskListProps) => {
+  if (loading) {
+    return (
+      <div>
+        <SkeletonTaskCard />
+        <SkeletonTaskCard />
+        <SkeletonTaskCard />
+      </div>
+    );
+  }
+  
   return (
     <AnimatePresence mode="popLayout">
       {tasks.map((task) => (
@@ -30,6 +42,11 @@ const CareTaskList = ({ tasks, onComplete, onDelete, onArchive }: CareTaskListPr
           />
         </motion.div>
       ))}
+      {tasks.length === 0 && !loading && (
+        <div className="text-center py-6 text-muted-foreground">
+          <p>No tasks found. Create a new task to get started.</p>
+        </div>
+      )}
     </AnimatePresence>
   );
 };

@@ -325,11 +325,7 @@ const Dashboard = () => {
               <CardTitle className="text-lg font-medium">Daily Care Tasks</CardTitle>
             </CardHeader>
             <CardContent>
-              {tasksLoading ? (
-                <div className="flex justify-center items-center py-6">
-                  <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
-                </div>
-              ) : tasksError ? (
+              {tasksError ? (
                 <div className="text-center py-4 text-red-500">
                   <p>{tasksError}</p>
                   <Button variant="outline" size="sm" className="mt-2">
@@ -339,35 +335,30 @@ const Dashboard = () => {
               ) : (
                 <>
                   <div className="space-y-4">
-                    {tasks.length === 0 ? (
-                      <div className="text-center py-6 text-gray-500">
-                        <p>No care tasks added yet.</p>
-                      </div>
-                    ) : (
-                      <CareTaskList 
-                        tasks={tasks}
-                        onComplete={(id) => {
-                          const task = tasks.find(t => t.id === id);
-                          if (task) {
-                            handleToggleTask(id, task.completed);
-                          }
-                        }}
-                        onDelete={(id) => {
-                          deleteTask(id);
-                          toast({
-                            title: "Task deleted",
-                            description: "Care task has been removed",
-                          });
-                        }}
-                        onArchive={(id) => {
-                          archiveTask(id);
-                          toast({
-                            title: "Task archived",
-                            description: "Care task has been archived",
-                          });
-                        }}
-                      />
-                    )}
+                    <CareTaskList 
+                      tasks={tasks}
+                      loading={tasksLoading}
+                      onComplete={(id) => {
+                        const task = tasks.find(t => t.id === id);
+                        if (task) {
+                          handleToggleTask(id, task.completed);
+                        }
+                      }}
+                      onDelete={(id) => {
+                        deleteTask(id);
+                        toast({
+                          title: "Task deleted",
+                          description: "Care task has been removed",
+                        });
+                      }}
+                      onArchive={(id) => {
+                        archiveTask(id);
+                        toast({
+                          title: "Task archived",
+                          description: "Care task has been archived",
+                        });
+                      }}
+                    />
                     
                     {/* Add Task Form */}
                     {addingTask && (
