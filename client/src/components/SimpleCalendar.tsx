@@ -2,9 +2,10 @@ import React, { useState, useEffect } from 'react';
 import { Button } from "@/components/ui/button";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { FirebaseAppointment } from '@/services/appointmentService';
+import { EpicAppointment } from '@/services/epicFhirService';
 
 interface SimpleCalendarProps {
-  appointments: FirebaseAppointment[];
+  appointments: FirebaseAppointment[] | EpicAppointment[];
   onDateSelect?: (date: Date) => void;
 }
 

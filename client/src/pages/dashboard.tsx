@@ -35,8 +35,10 @@ import { useTasks } from "@/services/taskService";
 import { useFamilyNotes } from "@/services/familyNotesService";
 import { useUserProfile } from "@/services/profileService";
 import { useAppointments } from "@/services/appointmentService";
+import useEpicFhir, { mockAppointments as epicMockAppointments } from "@/services/epicFhirService";
 import { format } from "date-fns";
 import AppointmentManager from "@/components/AppointmentManager";
+import EpicAppointments from "@/components/EpicAppointments";
 import CareTaskModal from "@/components/CareTaskModal";
 import SimpleCalendar from "@/components/SimpleCalendar";
 
@@ -59,6 +61,8 @@ const Dashboard = () => {
   
   // Appointments state
   const { appointments, loading: appointmentsLoading } = useAppointments();
+  // Use Epic FHIR mock appointments for demonstration
+  const [epicAppointments, setEpicAppointments] = useState(epicMockAppointments);
   
   // Modal states
   const [careTaskModalOpen, setCareTaskModalOpen] = useState(false);
@@ -236,7 +240,7 @@ const Dashboard = () => {
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
           {/* 1. Upcoming Appointments Section */}
           <div className="lg:col-span-1">
-            <AppointmentManager />
+            <EpicAppointments useMockData={true} />
           </div>
           
           {/* 2. Daily Care Tasks Section */}
