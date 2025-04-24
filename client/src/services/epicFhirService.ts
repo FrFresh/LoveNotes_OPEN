@@ -14,19 +14,19 @@ export interface EpicAppointment {
 export const mockAppointments: EpicAppointment[] = [
   {
     id: "apt-001",
-    type: "Speech Therapy",
-    date: "2025-04-23",
-    time: "11:00 AM",
-    location: "New York, NY",
-    notes: "Follow-up with speech pathologist"
+    type: "Cardiology",
+    date: "2025-04-24",
+    time: "10:30 AM",
+    location: "NYU Langone Health, Room 410",
+    notes: "Follow-up after heart medication adjustment"
   },
   {
     id: "apt-002",
-    type: "OT",
-    date: "2025-04-24",
-    time: "3:30 PM",
-    location: "Mount Sinai",
-    notes: "Occupational therapy session"
+    type: "Occupational Therapy",
+    date: "2025-04-25",
+    time: "3:00 PM",
+    location: "Mount Sinai, Floor 2",
+    notes: "Hand mobility exercises"
   }
 ];
 
