@@ -43,6 +43,7 @@ import EpicAppointments from "@/components/EpicAppointments";
 import CareTaskModal from "@/components/CareTaskModal";
 import SimpleCalendar from "@/components/SimpleCalendar";
 import CareTaskItem from "@/components/CareTaskItem";
+import CareTaskList from "@/components/CareTaskList";
 
 const Dashboard = () => {
   const { currentUser } = useAuth();
@@ -329,27 +330,29 @@ const Dashboard = () => {
                         <p>No care tasks added yet.</p>
                       </div>
                     ) : (
-                      tasks.map((task) => (
-                        <CareTaskItem 
-                          key={task.id}
-                          task={task}
-                          onComplete={(id) => handleToggleTask(id, task.completed)}
-                          onDelete={(id) => {
-                            deleteTask(id);
-                            toast({
-                              title: "Task deleted",
-                              description: "Care task has been removed",
-                            });
-                          }}
-                          onArchive={(id) => {
-                            archiveTask(id);
-                            toast({
-                              title: "Task archived",
-                              description: "Care task has been archived",
-                            });
-                          }}
-                        />
-                      ))
+                      <CareTaskList 
+                        tasks={tasks}
+                        onComplete={(id) => {
+                          const task = tasks.find(t => t.id === id);
+                          if (task) {
+                            handleToggleTask(id, task.completed);
+                          }
+                        }}
+                        onDelete={(id) => {
+                          deleteTask(id);
+                          toast({
+                            title: "Task deleted",
+                            description: "Care task has been removed",
+                          });
+                        }}
+                        onArchive={(id) => {
+                          archiveTask(id);
+                          toast({
+                            title: "Task archived",
+                            description: "Care task has been archived",
+                          });
+                        }}
+                      />
                     )}
                     
                     {/* Add Task Form */}

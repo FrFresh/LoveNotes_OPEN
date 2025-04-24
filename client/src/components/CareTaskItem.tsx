@@ -1,7 +1,11 @@
-import { useState } from 'react';
-import { CareTask } from '@/lib/firestore';
-import { format } from 'date-fns';
+import React, { useState } from 'react';
+import { Checkbox } from "@/components/ui/checkbox";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { CareTask } from "@/lib/firestore";
 import { Timestamp } from 'firebase/firestore';
+import { format } from 'date-fns';
+import { ArchiveIcon, Trash2Icon } from 'lucide-react';
 
 interface CareTaskItemProps {
   task: CareTask;
@@ -11,75 +15,119 @@ interface CareTaskItemProps {
 }
 
 export default function CareTaskItem({ task, onComplete, onDelete, onArchive }: CareTaskItemProps) {
-  const [isHovered, setIsHovered] = useState(false);
-
-  // Format the time from Timestamp or Date object
-  const formatTime = (date: Timestamp | Date | string) => {
-    if (!date) return '';
+  const [isHovering, setIsHovering] = useState(false);
+  
+  // Format date for display
+  const formatTaskDate = (timestamp: any): string => {
+    if (!timestamp) return 'No date';
     
-    const dateObj = date instanceof Timestamp 
-      ? date.toDate() 
-      : date instanceof Date 
-        ? date 
-        : new Date(date);
-        
-    return format(dateObj, 'h:mm a');
+    const date = timestamp instanceof Timestamp 
+      ? timestamp.toDate() 
+      : timestamp instanceof Date 
+        ? timestamp 
+        : new Date(timestamp);
+    
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    
+    const taskDate = new Date(date);
+    taskDate.setHours(0, 0, 0, 0);
+    
+    if (taskDate.getTime() === today.getTime()) {
+      return 'Today';
+    } else {
+      return format(date, 'MMM d');
+    }
   };
-
+  
+  // Get priority badge color
+  const getPriorityColor = (priority: string) => {
+    switch (priority) {
+      case 'high':
+        return 'bg-red-100 text-red-800 border-red-200';
+      case 'medium':
+        return 'bg-yellow-100 text-yellow-800 border-yellow-200';
+      case 'low':
+        return 'bg-green-100 text-green-800 border-green-200';
+      default:
+        return 'bg-gray-100 text-gray-800 border-gray-200';
+    }
+  };
+  
   return (
     <div 
-      className="flex items-center justify-between bg-white shadow-sm border border-gray-200 rounded-xl p-4 mb-2 hover:bg-gray-50 transition"
-      onMouseEnter={() => setIsHovered(true)}
-      onMouseLeave={() => setIsHovered(false)}
+      className={`
+        border rounded-md p-3 mb-2 bg-white transition-all
+        ${task.completed ? 'bg-gray-50 border-gray-200' : 'border-gray-200 hover:border-primary-300'}
+        ${isHovering ? 'shadow-sm' : ''}
+      `}
+      onMouseEnter={() => setIsHovering(true)}
+      onMouseLeave={() => setIsHovering(false)}
     >
-      <div className="flex items-start gap-3">
-        <input 
-          type="checkbox" 
-          onChange={() => onComplete(task.id as string)} 
-          checked={task.completed} 
-          className="mt-1 accent-primary"
+      <div className="flex items-start">
+        <Checkbox 
+          id={`task-${task.id}`}
+          checked={task.completed}
+          onCheckedChange={() => onComplete(task.id as string)}
+          className="mt-1 mr-3"
         />
-        <div>
-          <h3 className={`font-semibold ${task.completed ? 'line-through text-gray-400' : ''}`}>
-            {task.title}
-          </h3>
+        <div className="flex-1 min-w-0">
+          <div className="flex justify-between items-start">
+            <label 
+              htmlFor={`task-${task.id}`}
+              className={`font-medium cursor-pointer ${task.completed ? 'text-gray-500 line-through' : 'text-gray-900'}`}
+            >
+              {task.title}
+            </label>
+            <div className="ml-2 flex items-center">
+              <span className="text-xs text-gray-500 mr-2">{formatTaskDate(task.date)}</span>
+              <Badge 
+                variant="outline" 
+                className={`text-xs ${getPriorityColor(task.priority)}`}
+              >
+                {task.priority}
+              </Badge>
+            </div>
+          </div>
           {task.description && (
-            <p className="text-sm text-gray-500">
-              {formatTime(task.date)} {task.description ? `– ${task.description}` : ''}
+            <p className={`text-sm mt-1 ${task.completed ? 'text-gray-400' : 'text-gray-700'}`}>
+              {task.description}
             </p>
           )}
-          <div className="mt-1">
-            <span className={`text-xs px-2 py-0.5 rounded-full 
-              ${task.priority === 'high' ? 'bg-green-100 text-green-800' : 
-                task.priority === 'medium' ? 'bg-blue-100 text-blue-800' : 
-                'bg-yellow-100 text-yellow-800'}`}>
-              {task.priority === 'high' ? 'High Priority' : 
-                task.priority === 'medium' ? 'Medium' : 'Low'}
-            </span>
-          </div>
         </div>
       </div>
       
-      {isHovered && (
-        <div className="flex gap-2">
-          {onArchive && (
-            <button 
-              onClick={() => onArchive(task.id as string)} 
-              className="text-blue-500 text-sm hover:underline"
-            >
-              Archive
-            </button>
-          )}
-          {onDelete && (
-            <button 
-              onClick={() => onDelete(task.id as string)} 
-              className="text-red-500 text-sm hover:underline"
-            >
-              Delete
-            </button>
-          )}
-        </div>
-      )}
+      {/* Action buttons that appear on hover */}
+      <div 
+        className={`
+          mt-2 pt-2 border-t border-gray-100 flex justify-end space-x-2
+          transition-opacity duration-200 ease-in-out
+          ${isHovering ? 'opacity-100' : 'opacity-0'}
+        `}
+      >
+        {onArchive && !task.completed && (
+          <Button 
+            variant="ghost" 
+            size="sm"
+            className="h-8 px-2 text-gray-500 hover:text-gray-700"
+            onClick={() => onArchive(task.id as string)}
+          >
+            <ArchiveIcon className="h-4 w-4 mr-1" />
+            <span className="text-xs">Archive</span>
+          </Button>
+        )}
+        {onDelete && (
+          <Button 
+            variant="ghost" 
+            size="sm"
+            className="h-8 px-2 text-red-500 hover:text-red-700"
+            onClick={() => onDelete(task.id as string)}
+          >
+            <Trash2Icon className="h-4 w-4 mr-1" />
+            <span className="text-xs">Delete</span>
+          </Button>
+        )}
+      </div>
     </div>
   );
 }
