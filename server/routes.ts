@@ -16,8 +16,18 @@ import {
   appointments 
 } from "@shared/schema";
 import { z } from "zod";
+// Epic FHIR API router will be imported dynamically in registerRoutes
 
 export async function registerRoutes(app: Express): Promise<Server> {
+  // Import and mount the Epic FHIR API router at /api/epic-fhir
+  try {
+    const epicModule = await import("./epicFhir.js");
+    app.use('/api/epic-fhir', epicModule.default);
+    console.log('Epic FHIR API router mounted successfully');
+  } catch (error) {
+    console.error('Failed to import Epic FHIR API router:', error);
+  }
+  
   // API Routes - prefixed with /api
   
   // Create a new user

@@ -5,6 +5,9 @@
  * when real Epic FHIR API credentials are not available.
  */
 
+// Using ES modules
+export { getAllAppointments, getAppointmentById, getAuthResponse };
+
 // Mock appointment data in FHIR STU3 format
 const mockAppointments = [
   {
@@ -234,24 +237,23 @@ const mockAppointmentBundle = {
   }))
 };
 
-// Export mock data
-module.exports = {
-  // Get all appointments
-  getAllAppointments: () => mockAppointmentBundle,
-  
-  // Get a specific appointment by ID
-  getAppointmentById: (id) => {
-    const appointment = mockAppointments.find(appt => appt.id === id);
-    return appointment || null;
-  },
-  
-  // Mock authentication response
-  getAuthResponse: () => ({
+// Define functions for export
+function getAllAppointments() {
+  return mockAppointmentBundle;
+}
+
+function getAppointmentById(id) {
+  const appointment = mockAppointments.find(appt => appt.id === id);
+  return appointment || null;
+}
+
+function getAuthResponse() {
+  return {
     "access_token": "mock_access_token_for_development",
     "token_type": "bearer",
     "expires_in": 3600,
     "scope": "Appointment.Read",
     "state": Date.now().toString(),
     "issued_at": new Date().toISOString()
-  })
-};
+  };
+}

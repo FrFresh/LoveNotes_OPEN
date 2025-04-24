@@ -7,16 +7,23 @@
  * Supports mock data mode for development and testing.
  */
 
-const express = require('express');
-const axios = require('axios');
-const cors = require('cors');
-const session = require('express-session');
-const queryString = require('query-string');
-const path = require('path');
-require('dotenv').config();
+import express from 'express';
+import axios from 'axios';
+import cors from 'cors';
+import session from 'express-session';
+import * as queryString from 'query-string';
+import path from 'path';
+import { fileURLToPath } from 'url';
+import { dirname } from 'path';
+import dotenv from 'dotenv';
+import * as mockData from '../epic-fhir-integration/mockData.js';
 
-// Import mock data for development/testing
-const mockData = require(path.join(__dirname, '../epic-fhir-integration/mockData'));
+// Setup __dirname equivalent for ES modules
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = dirname(__filename);
+
+// Load environment variables
+dotenv.config();
 
 // Determine if mock data mode is enabled
 const USE_MOCK_DATA = process.env.USE_MOCK_DATA === 'true';
@@ -38,6 +45,35 @@ router.use(session({
 const EPIC_AUTH_URL = process.env.EPIC_AUTH_URL || 'https://fhir.epic.com/interconnect-fhir-oauth/oauth2/authorize';
 const EPIC_TOKEN_URL = process.env.EPIC_TOKEN_URL || 'https://fhir.epic.com/interconnect-fhir-oauth/oauth2/token';
 const EPIC_FHIR_API_URL = process.env.EPIC_FHIR_API_URL || 'https://fhir.epic.com/interconnect-fhir-oauth/api/FHIR/STU3';
+
+/**
+ * @route   GET /status
+ * @desc    Display the status of the API and configuration
+ * @access  Public
+ */
+router.get('/status', (req, res) => {
+  const envStatus = {
+    mockMode: USE_MOCK_DATA,
+    nodeEnv: process.env.NODE_ENV || 'development',
+    hasRequiredSecrets: {
+      clientId: !!process.env.CLIENT_ID,
+      clientSecret: !!process.env.CLIENT_SECRET,
+      redirectUri: !!process.env.REDIRECT_URI,
+      sessionSecret: !!process.env.SESSION_SECRET,
+      epicAuthUrl: !!process.env.EPIC_AUTH_URL,
+      epicTokenUrl: !!process.env.EPIC_TOKEN_URL,
+      epicFhirApiUrl: !!process.env.EPIC_FHIR_API_URL
+    }
+  };
+  
+  return res.json({
+    success: true,
+    status: 'Epic FHIR API Integration is running',
+    mockMode: USE_MOCK_DATA,
+    config: envStatus,
+    time: new Date().toISOString()
+  });
+});
 
 /**
  * @route   GET /login
@@ -106,6 +142,25 @@ router.get('/login', (req, res) => {
  */
 router.get('/callback', async (req, res) => {
   try {
+    // If mock data mode is enabled, simulate a successful callback
+    if (USE_MOCK_DATA) {
+      console.log('Using mock data mode - simulating successful callback');
+      
+      // In mock mode, we'll set up a mock session directly
+      const mockAuth = mockData.getAuthResponse();
+      req.session.accessToken = mockAuth.access_token;
+      req.session.tokenExpiry = Date.now() + (mockAuth.expires_in * 1000);
+      
+      // Return mock success response
+      return res.json({
+        success: true,
+        message: 'Successfully authenticated with mock Epic FHIR API',
+        mockMode: true,
+        expiresIn: mockAuth.expires_in
+      });
+    }
+    
+    // Regular OAuth flow for real Epic API
     const { code, state, error } = req.query;
 
     // Check for authorization errors
@@ -207,7 +262,28 @@ router.get('/appointment/:id', async (req, res) => {
 
     const appointmentId = req.params.id;
     
-    // Make request to Epic FHIR API
+    // If mock data mode is enabled, return mock appointment data
+    if (USE_MOCK_DATA) {
+      console.log(`Using mock data mode - returning appointment with ID: ${appointmentId}`);
+      
+      const mockAppointment = mockData.getAppointmentById(appointmentId);
+      
+      if (!mockAppointment) {
+        return res.status(404).json({
+          success: false,
+          message: `Appointment with ID ${appointmentId} not found`,
+          mockMode: true
+        });
+      }
+      
+      return res.json({
+        success: true,
+        data: mockAppointment,
+        mockMode: true
+      });
+    }
+    
+    // Make request to Epic FHIR API for real data
     const response = await axios.get(`${EPIC_FHIR_API_URL}/Appointment/${appointmentId}`, {
       headers: {
         'Authorization': `Bearer ${req.session.accessToken}`,
@@ -272,6 +348,19 @@ router.get('/appointments', async (req, res) => {
       });
     }
     
+    // If mock data mode is enabled, return mock appointments data
+    if (USE_MOCK_DATA) {
+      console.log('Using mock data mode - returning all appointments');
+      
+      const mockAppointmentsBundle = mockData.getAllAppointments();
+      
+      return res.json({
+        success: true,
+        data: mockAppointmentsBundle,
+        mockMode: true
+      });
+    }
+    
     // Make request to Epic FHIR API - using the search endpoint for appointments
     const response = await axios.get(`${EPIC_FHIR_API_URL}/Appointment`, {
       headers: {
@@ -323,11 +412,18 @@ router.get('/check-auth', (req, res) => {
     req.session.tokenExpiry && 
     req.session.tokenExpiry > Date.now();
   
-  return res.json({
+  const response = {
     success: true,
     isAuthenticated,
     expiresIn: isAuthenticated ? Math.floor((req.session.tokenExpiry - Date.now()) / 1000) : 0
-  });
+  };
+  
+  // If using mock data, add indicator
+  if (USE_MOCK_DATA) {
+    response.mockMode = true;
+  }
+  
+  return res.json(response);
 });
 
 /**
@@ -336,7 +432,25 @@ router.get('/check-auth', (req, res) => {
  * @access  Public
  */
 router.get('/logout', (req, res) => {
-  // Clear session data
+  // If using mock data, just log the action
+  if (USE_MOCK_DATA) {
+    console.log('Using mock data mode - simulating logout');
+    
+    // Still clear the session for consistency
+    req.session.destroy(err => {
+      if (err) {
+        console.error('Error destroying mock session:', err);
+      }
+    });
+    
+    return res.json({
+      success: true,
+      message: 'Successfully logged out (mock mode)',
+      mockMode: true
+    });
+  }
+  
+  // Regular logout for real API
   req.session.destroy(err => {
     if (err) {
       console.error('Error destroying session:', err);
@@ -354,4 +468,4 @@ router.get('/logout', (req, res) => {
   });
 });
 
-module.exports = router;
+export default router;
