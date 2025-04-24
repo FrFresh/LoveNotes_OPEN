@@ -167,6 +167,17 @@ export const useTasks = () => {
             completed: false,
             priority: 'medium' as const,
             createdAt: Timestamp.fromDate(new Date())
+          },
+          {
+            id: 'task3',
+            uid: 'dev-user',
+            title: 'Afternoon Medication',
+            description: 'Administer 5mg of Metoprolol',
+            date: Timestamp.fromDate(new Date()),
+            time: '2:00 PM',
+            completed: false,
+            priority: 'high' as const,
+            createdAt: Timestamp.fromDate(new Date())
           }
         ]);
       } else {
