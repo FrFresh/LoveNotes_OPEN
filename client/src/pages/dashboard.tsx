@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Timestamp } from "firebase/firestore";
 import {
   BellIcon,
   CalendarIcon,
@@ -390,9 +391,17 @@ const Dashboard = () => {
                               size="sm" 
                               variant="default"
                               className="w-full"
-                              disabled={!newTaskTitle.trim()}
+                              disabled={!newTaskTitle.trim() || savingTask}
+                              onClick={handleAddTask}
                             >
-                              Save Task
+                              {savingTask ? (
+                                <>
+                                  <span className="mr-2 h-4 w-4 animate-spin rounded-full border-b-2 border-white"></span>
+                                  Saving...
+                                </>
+                              ) : (
+                                "Save Task"
+                              )}
                             </Button>
                             <Button 
                               size="sm" 
