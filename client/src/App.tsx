@@ -12,6 +12,7 @@ import AuthPage from "@/pages/AuthPage";
 import Dashboard from "@/pages/dashboard";
 import NewAppointment from "@/pages/appointments/new";
 import NotFound from "@/pages/not-found";
+import DashboardDev from "@/pages/dashboard-dev";
 
 function AppRouter() {
   return (
@@ -51,6 +52,11 @@ function AppRouter() {
             <NewAppointment />
             <Footer />
           </ProtectedRoute>
+        )} />
+        <Route path="/dashboard-dev" component={() => (
+          <>
+            <DashboardDev />
+          </>
         )} />
         <Route component={() => (
           <>

@@ -63,18 +63,21 @@ export const dummyCareTasks: Omit<CareTask, 'uid'>[] = [
 export const dummyFamilyNotes = [
   {
     id: "note-001",
+    uid: "uid-1",
     authorName: "Jamie Smith",
     content: "Mom had a great day today! She ate well and was very engaged during our afternoon walk.",
     createdAt: "2025-04-24T10:15:00.000Z"
   },
   {
     id: "note-002",
+    uid: "uid-2",
     authorName: "Alex Johnson",
     content: "I noticed Dad was a bit confused this morning. Might be worth checking if he took his medication correctly.",
     createdAt: "2025-04-24T14:30:00.000Z"
   },
   {
     id: "note-003",
+    uid: "uid-3",
     authorName: "Taylor Wilson",
     content: "Physical therapist stopped by and said progress is good. New exercises have been added to the chart.",
     createdAt: "2025-04-24T16:45:00.000Z"
