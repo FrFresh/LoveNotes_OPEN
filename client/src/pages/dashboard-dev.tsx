@@ -112,6 +112,12 @@ const DashboardDev = () => {
             </Button>
             <Button 
               variant="default"
+              onClick={() => {
+                toast({
+                  title: "Add Appointment",
+                  description: "This would open the appointment creation form in a complete implementation.",
+                });
+              }}
             >
               <PlusIcon className="mr-2 h-4 w-4" />
               Add Appointment
@@ -184,9 +190,33 @@ const DashboardDev = () => {
                     <p className="font-medium text-gray-900">Virtual Support Group</p>
                     <p className="text-sm text-gray-500">Mar 18, 7:00 PM - 8:30 PM</p>
                     <div className="mt-2 flex">
-                      <Button variant="link" size="sm" className="h-auto p-0 text-xs text-primary hover:text-primary-800">View Details</Button>
+                      <Button 
+                        variant="link" 
+                        size="sm" 
+                        className="h-auto p-0 text-xs text-primary hover:text-primary-800"
+                        onClick={() => {
+                          toast({
+                            title: "Event Details",
+                            description: "Virtual Support Group details would display here.",
+                          });
+                        }}
+                      >
+                        View Details
+                      </Button>
                       <span className="mx-2 text-gray-300">|</span>
-                      <Button variant="link" size="sm" className="h-auto p-0 text-xs text-primary hover:text-primary-800">Join Event</Button>
+                      <Button 
+                        variant="link" 
+                        size="sm" 
+                        className="h-auto p-0 text-xs text-primary hover:text-primary-800"
+                        onClick={() => {
+                          toast({
+                            title: "Join Event",
+                            description: "This would open the virtual meeting room.",
+                          });
+                        }}
+                      >
+                        Join Event
+                      </Button>
                     </div>
                   </div>
                   
@@ -195,9 +225,33 @@ const DashboardDev = () => {
                     <p className="font-medium text-gray-900">Caregiver Workshop: Stress Management</p>
                     <p className="text-sm text-gray-500">Mar 23, 6:00 PM - 7:00 PM</p>
                     <div className="mt-2 flex">
-                      <Button variant="link" size="sm" className="h-auto p-0 text-xs text-primary hover:text-primary-800">View Details</Button>
+                      <Button 
+                        variant="link" 
+                        size="sm" 
+                        className="h-auto p-0 text-xs text-primary hover:text-primary-800"
+                        onClick={() => {
+                          toast({
+                            title: "Workshop Details",
+                            description: "Stress Management workshop details would display here.",
+                          });
+                        }}
+                      >
+                        View Details
+                      </Button>
                       <span className="mx-2 text-gray-300">|</span>
-                      <Button variant="link" size="sm" className="h-auto p-0 text-xs text-primary hover:text-primary-800">Join Event</Button>
+                      <Button 
+                        variant="link" 
+                        size="sm" 
+                        className="h-auto p-0 text-xs text-primary hover:text-primary-800"
+                        onClick={() => {
+                          toast({
+                            title: "Join Workshop",
+                            description: "This would open the workshop meeting room.",
+                          });
+                        }}
+                      >
+                        Join Event
+                      </Button>
                     </div>
                   </div>
                 </div>
@@ -212,7 +266,19 @@ const DashboardDev = () => {
                     <p className="font-medium text-gray-900">Tips for handling caregiver burnout?</p>
                     <p className="text-sm text-gray-500">Started by Maria K. • 12 replies</p>
                     <div className="mt-2">
-                      <Button variant="link" size="sm" className="h-auto p-0 text-xs text-primary hover:text-primary-800">Read More</Button>
+                      <Button 
+                        variant="link" 
+                        size="sm" 
+                        className="h-auto p-0 text-xs text-primary hover:text-primary-800"
+                        onClick={() => {
+                          toast({
+                            title: "Discussion Thread",
+                            description: "This would open the full thread about caregiver burnout.",
+                          });
+                        }}
+                      >
+                        Read More
+                      </Button>
                     </div>
                   </div>
                   
@@ -221,7 +287,19 @@ const DashboardDev = () => {
                     <p className="font-medium text-gray-900">Recommended mobility aids for seniors?</p>
                     <p className="text-sm text-gray-500">Started by James T. • 8 replies</p>
                     <div className="mt-2">
-                      <Button variant="link" size="sm" className="h-auto p-0 text-xs text-primary hover:text-primary-800">Read More</Button>
+                      <Button 
+                        variant="link" 
+                        size="sm" 
+                        className="h-auto p-0 text-xs text-primary hover:text-primary-800"
+                        onClick={() => {
+                          toast({
+                            title: "Discussion Thread",
+                            description: "This would open the thread about mobility aids for seniors.",
+                          });
+                        }}
+                      >
+                        Read More
+                      </Button>
                     </div>
                   </div>
                   
@@ -230,7 +308,19 @@ const DashboardDev = () => {
                     <p className="font-medium text-gray-900">How do you find time for yourself?</p>
                     <p className="text-sm text-gray-500">Started by You • 5 replies</p>
                     <div className="mt-2">
-                      <Button variant="link" size="sm" className="h-auto p-0 text-xs text-primary hover:text-primary-800">Read More</Button>
+                      <Button 
+                        variant="link" 
+                        size="sm" 
+                        className="h-auto p-0 text-xs text-primary hover:text-primary-800"
+                        onClick={() => {
+                          toast({
+                            title: "Your Discussion",
+                            description: "This would open your discussion about finding personal time.",
+                          });
+                        }}
+                      >
+                        Read More
+                      </Button>
                     </div>
                   </div>
                 </div>
@@ -238,7 +328,14 @@ const DashboardDev = () => {
             </div>
             
             <div className="mt-6 flex justify-center">
-              <Button>
+              <Button
+                onClick={() => {
+                  toast({
+                    title: "New Discussion",
+                    description: "This would open a form to create a new discussion thread.",
+                  });
+                }}
+              >
                 Start New Discussion
               </Button>
             </div>
