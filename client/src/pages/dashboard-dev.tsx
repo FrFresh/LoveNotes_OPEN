@@ -22,7 +22,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
-import CareTaskModal from "@/components/CareTaskModal";
+import CareTaskModalDev from "@/components/CareTaskModalDev";
 import SimpleCalendar from "@/components/SimpleCalendar";
 import CareTaskListDev from "@/components/CareTaskListDev";
 import FamilyNotesDev from "@/components/FamilyNotesDev";
@@ -39,6 +39,7 @@ const DashboardDev = () => {
   const [userMenuOpen, setUserMenuOpen] = useState(false);
   const [careTaskModalOpen, setCareTaskModalOpen] = useState(false);
   const [showCalendarView, setShowCalendarView] = useState(false);
+  const [newTask, setNewTask] = useState(null);
   
   // Use static user info for development
   const displayName = "Caregiver Test";
@@ -159,7 +160,7 @@ const DashboardDev = () => {
               <CardTitle className="text-lg font-medium">Daily Care Tasks</CardTitle>
             </CardHeader>
             <CardContent>
-              <CareTaskListDev />
+              <CareTaskListDev newTask={newTask} />
             </CardContent>
           </Card>
           
@@ -344,9 +345,10 @@ const DashboardDev = () => {
       </main>
       
       {/* Care Task Modal */}
-      <CareTaskModal 
+      <CareTaskModalDev 
         isOpen={careTaskModalOpen} 
-        onClose={() => setCareTaskModalOpen(false)} 
+        onClose={() => setCareTaskModalOpen(false)}
+        onAddTask={(task) => setNewTask(task)}
       />
     </div>
   );

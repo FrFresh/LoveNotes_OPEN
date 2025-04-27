@@ -1,18 +1,31 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { dummyCareTasks } from '@/lib/dummyData';
 import CareTaskItem from './CareTaskItem';
 import SkeletonTaskCard from './SkeletonTaskCard';
 
 interface CareTaskListDevProps {
   loading?: boolean;
+  onTasksUpdated?: (tasks: any[]) => void;
+  newTask?: any;
 }
 
 /**
  * A simplified version of CareTaskList for development and testing
  * Uses dummy data directly rather than fetching from Firebase/database
  */
-const CareTaskListDev: React.FC<CareTaskListDevProps> = ({ loading = false }) => {
+const CareTaskListDev: React.FC<CareTaskListDevProps> = ({ 
+  loading = false, 
+  onTasksUpdated,
+  newTask 
+}) => {
   const [careTasks, setCareTasks] = useState(dummyCareTasks);
+  
+  // Handle new task if it's provided
+  useEffect(() => {
+    if (newTask) {
+      setCareTasks(prev => [newTask, ...prev]);
+    }
+  }, [newTask]);
   
   // Add uid to tasks since the dummy data doesn't include it
   const tasksWithUid = careTasks.map(task => ({
