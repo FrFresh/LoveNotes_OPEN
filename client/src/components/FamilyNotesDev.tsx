@@ -4,6 +4,8 @@ import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import SkeletonNoteCard from './SkeletonNoteCard';
 import { format, isToday, isYesterday } from 'date-fns';
+import { motion, AnimatePresence } from 'framer-motion';
+import { useToast } from '@/hooks/use-toast';
 
 interface FamilyNotesDevProps {
   loading?: boolean;
@@ -17,6 +19,7 @@ const FamilyNotesDev: React.FC<FamilyNotesDevProps> = ({ loading = false }) => {
   const [notes, setNotes] = useState(dummyFamilyNotes);
   const [newNote, setNewNote] = useState('');
   const [submitting, setSubmitting] = useState(false);
+  const { toast } = useToast();
   
   // Function to get initials from name
   const getInitials = (name?: string) => {
@@ -61,6 +64,13 @@ const FamilyNotesDev: React.FC<FamilyNotesDevProps> = ({ loading = false }) => {
       setNotes(prev => [newNoteObject, ...prev]);
       setNewNote('');
       setSubmitting(false);
+      
+      // Show a success toast
+      toast({
+        title: "Note posted",
+        description: "Your note has been shared with the family",
+        variant: "default",
+      });
     }, 500);
   };
   

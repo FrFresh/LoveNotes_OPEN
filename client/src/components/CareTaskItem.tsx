@@ -7,7 +7,6 @@ import { Timestamp } from 'firebase/firestore';
 import { format } from 'date-fns';
 import { ArchiveIcon, Trash2Icon } from 'lucide-react';
 import { motion } from "framer-motion";
-import { StaggerItem, MotionWrapper } from "@/components/ui/motion-wrapper";
 
 interface CareTaskItemProps {
   task: CareTask;
@@ -15,6 +14,31 @@ interface CareTaskItemProps {
   onDelete?: (id: string) => void;
   onArchive?: (id: string) => void;
 }
+
+// Animation variants
+const taskItemVariants = {
+  hidden: { opacity: 0, y: 20, scale: 0.95 },
+  visible: { 
+    opacity: 1, 
+    y: 0, 
+    scale: 1,
+    transition: {
+      type: "spring",
+      stiffness: 500,
+      damping: 30,
+      duration: 0.5
+    }
+  },
+  exit: { 
+    opacity: 0, 
+    scale: 0.9, 
+    y: -10,
+    transition: { 
+      duration: 0.3,
+      ease: "easeInOut"
+    }
+  }
+};
 
 export default function CareTaskItem({ task, onComplete, onDelete, onArchive }: CareTaskItemProps) {
   const [isHovering, setIsHovering] = useState(false);
@@ -57,8 +81,12 @@ export default function CareTaskItem({ task, onComplete, onDelete, onArchive }: 
   };
   
   return (
-    <MotionWrapper
-      animation="scale"
+    <motion.div
+      variants={taskItemVariants}
+      initial="hidden"
+      animate="visible"
+      exit="exit"
+      layout
       className={`
         border rounded-md p-3 mb-2 bg-white transition-all
         ${task.completed ? 'bg-gray-50 border-gray-200' : 'border-gray-200 hover:border-primary-300'}
@@ -104,12 +132,11 @@ export default function CareTaskItem({ task, onComplete, onDelete, onArchive }: 
       </div>
       
       {/* Action buttons that appear on hover */}
-      <div 
-        className={`
-          mt-2 pt-2 border-t border-gray-100 flex justify-end space-x-2
-          transition-opacity duration-200 ease-in-out
-          ${isHovering ? 'opacity-100' : 'opacity-0'}
-        `}
+      <motion.div 
+        initial={{ opacity: 0 }}
+        animate={{ opacity: isHovering ? 1 : 0 }}
+        transition={{ duration: 0.2 }}
+        className="mt-2 pt-2 border-t border-gray-100 flex justify-end space-x-2"
       >
         {onArchive && !task.completed && (
           <Button 
@@ -133,7 +160,7 @@ export default function CareTaskItem({ task, onComplete, onDelete, onArchive }: 
             <span className="text-xs">Delete</span>
           </Button>
         )}
-      </div>
-    </MotionWrapper>
+      </motion.div>
+    </motion.div>
   );
 }

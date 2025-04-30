@@ -2,6 +2,8 @@ import React, { useState, useEffect } from 'react';
 import { dummyCareTasks } from '@/lib/dummyData';
 import CareTaskItem from './CareTaskItem';
 import SkeletonTaskCard from './SkeletonTaskCard';
+import { AnimatePresence, motion } from 'framer-motion';
+import { useToast } from '@/hooks/use-toast';
 
 interface CareTaskListDevProps {
   loading?: boolean;
@@ -19,6 +21,7 @@ const CareTaskListDev: React.FC<CareTaskListDevProps> = ({
   newTask 
 }) => {
   const [careTasks, setCareTasks] = useState(dummyCareTasks);
+  const { toast } = useToast();
   
   // Handle new task if it's provided
   useEffect(() => {
@@ -34,15 +37,41 @@ const CareTaskListDev: React.FC<CareTaskListDevProps> = ({
   }));
   
   const handleToggleTask = (taskId: string) => {
-    setCareTasks(prevTasks => 
-      prevTasks.map(task => 
-        task.id === taskId ? { ...task, completed: !task.completed } : task
-      )
-    );
+    setCareTasks(prevTasks => {
+      const updatedTasks = prevTasks.map(task => {
+        if (task.id === taskId) {
+          const newStatus = !task.completed;
+          // Show appropriate toast based on completion status
+          setTimeout(() => {
+            toast({
+              title: newStatus ? "Task completed" : "Task marked incomplete",
+              description: task.title,
+              variant: newStatus ? "default" : "destructive",
+            });
+          }, 300);
+          return { ...task, completed: newStatus };
+        }
+        return task;
+      });
+      
+      return updatedTasks;
+    });
   };
   
   const handleDeleteTask = (taskId: string) => {
+    // Find the task to get its title for the toast
+    const taskToDelete = careTasks.find(task => task.id === taskId);
+    
     setCareTasks(prevTasks => prevTasks.filter(task => task.id !== taskId));
+    
+    // Show deletion toast
+    if (taskToDelete) {
+      toast({
+        title: "Task deleted",
+        description: taskToDelete.title,
+        variant: "destructive",
+      });
+    }
   };
   
   if (loading) {
@@ -64,16 +93,23 @@ const CareTaskListDev: React.FC<CareTaskListDevProps> = ({
   }
   
   return (
-    <div className="space-y-2">
-      {tasksWithUid.map(task => (
-        <CareTaskItem
-          key={task.id}
-          task={task}
-          onComplete={handleToggleTask}
-          onDelete={handleDeleteTask}
-        />
-      ))}
-    </div>
+    <motion.div 
+      className="space-y-2"
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      transition={{ duration: 0.4 }}
+    >
+      <AnimatePresence mode="popLayout">
+        {tasksWithUid.map(task => (
+          <CareTaskItem
+            key={task.id}
+            task={task}
+            onComplete={handleToggleTask}
+            onDelete={handleDeleteTask}
+          />
+        ))}
+      </AnimatePresence>
+    </motion.div>
   );
 };
 
