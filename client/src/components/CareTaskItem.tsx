@@ -6,6 +6,8 @@ import { CareTask } from "@/lib/firestore";
 import { Timestamp } from 'firebase/firestore';
 import { format } from 'date-fns';
 import { ArchiveIcon, Trash2Icon } from 'lucide-react';
+import { motion } from "framer-motion";
+import { StaggerItem, MotionWrapper } from "@/components/ui/motion-wrapper";
 
 interface CareTaskItemProps {
   task: CareTask;
@@ -55,7 +57,8 @@ export default function CareTaskItem({ task, onComplete, onDelete, onArchive }: 
   };
   
   return (
-    <div 
+    <MotionWrapper
+      animation="scale"
       className={`
         border rounded-md p-3 mb-2 bg-white transition-all
         ${task.completed ? 'bg-gray-50 border-gray-200' : 'border-gray-200 hover:border-primary-300'}
@@ -131,6 +134,6 @@ export default function CareTaskItem({ task, onComplete, onDelete, onArchive }: 
           </Button>
         )}
       </div>
-    </div>
+    </MotionWrapper>
   );
 }
