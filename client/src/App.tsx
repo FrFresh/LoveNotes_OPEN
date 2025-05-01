@@ -8,6 +8,8 @@ import ProtectedRoute from "@/components/ProtectedRoute";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import Home from "@/pages/home";
+import Welcome from "@/pages/Welcome";
+import Onboarding from "@/pages/Onboarding";
 import AuthPage from "@/pages/AuthPage";
 import Dashboard from "@/pages/dashboard";
 import NewAppointment from "@/pages/appointments/new";
@@ -19,6 +21,9 @@ function AppRouter() {
     <Router>
       <Switch>
         <Route path="/" component={() => (
+          <Welcome />
+        )} />
+        <Route path="/home" component={() => (
           <>
             <Navbar />
             <Home />
@@ -38,6 +43,11 @@ function AppRouter() {
             <AuthPage />
             <Footer />
           </>
+        )} />
+        <Route path="/onboarding" component={() => (
+          <ProtectedRoute>
+            <Onboarding />
+          </ProtectedRoute>
         )} />
         <Route path="/dashboard" component={() => (
           <ProtectedRoute>
