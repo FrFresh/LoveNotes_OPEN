@@ -1,174 +1,162 @@
-import React from "react";
-import { motion, MotionProps } from "framer-motion";
-import { cn } from "@/lib/utils";
-
-// Animation variants
-export const fadeInVariants = {
-  hidden: { opacity: 0 },
-  visible: { 
-    opacity: 1,
-    transition: {
-      duration: 0.5
-    }
-  },
-  exit: { 
-    opacity: 0,
-    transition: {
-      duration: 0.3
-    }
-  }
-};
-
-export const slideUpVariants = {
-  hidden: { y: 20, opacity: 0 },
-  visible: { 
-    y: 0, 
-    opacity: 1,
-    transition: {
-      duration: 0.4
-    }
-  },
-  exit: { 
-    y: 20, 
-    opacity: 0,
-    transition: {
-      duration: 0.3
-    }
-  }
-};
-
-export const scaleVariants = {
-  hidden: { scale: 0.97, opacity: 0 },
-  visible: { 
-    scale: 1, 
-    opacity: 1,
-    transition: {
-      duration: 0.4
-    }
-  },
-  exit: { 
-    scale: 0.97, 
-    opacity: 0,
-    transition: {
-      duration: 0.3
-    }
-  }
-};
-
-export const staggerContainerVariants = {
-  hidden: { opacity: 0 },
-  visible: {
-    opacity: 1,
-    transition: {
-      staggerChildren: 0.1,
-      delayChildren: 0.1,
-    },
-  },
-  exit: {
-    opacity: 0,
-    transition: {
-      staggerChildren: 0.05,
-    },
-  },
-};
-
-export const staggerItemVariants = {
-  hidden: { y: 10, opacity: 0 },
-  visible: {
-    y: 0,
-    opacity: 1,
-    transition: {
-      duration: 0.4,
-    },
-  },
-  exit: {
-    y: 10,
-    opacity: 0,
-    transition: {
-      duration: 0.3,
-    },
-  },
-};
+import React, { ReactNode } from 'react';
+import { motion, AnimatePresence, Variant } from 'framer-motion';
 
 interface MotionWrapperProps {
-  children: React.ReactNode;
-  className?: string;
-  animation?: "fade" | "slide" | "scale" | "none";
+  children: ReactNode;
+  variant?: 'fade' | 'slide' | 'scale' | 'stagger';
   delay?: number;
+  className?: string;
+  direction?: 'up' | 'down' | 'left' | 'right';
   duration?: number;
-  [key: string]: any;
+  staggerChildren?: number;
+  triggerOnce?: boolean;
+  id?: string;
 }
 
-export function MotionWrapper({
+const MotionWrapper = ({
   children,
-  className,
-  animation = "fade",
+  variant = 'fade',
   delay = 0,
-  duration,
-  ...props
-}: MotionWrapperProps) {
-  let variants;
-  
-  switch (animation) {
-    case "slide":
-      variants = slideUpVariants;
-      break;
-    case "scale":
-      variants = scaleVariants;
-      break;
-    case "fade":
-      variants = fadeInVariants;
-      break;
-    case "none":
-      variants = undefined;
-      break;
-    default:
-      variants = fadeInVariants;
-  }
+  className = '',
+  direction = 'up',
+  duration = 0.5,
+  staggerChildren = 0.1,
+  triggerOnce = true,
+  id
+}: MotionWrapperProps) => {
+  // Define animation variants
+  const getVariants = () => {
+    const baseTransition = {
+      duration,
+      ease: [0.22, 1, 0.36, 1],
+    };
 
-  const transition = {
-    delay,
-    duration: duration || undefined,
+    const fadeVariants = {
+      hidden: { opacity: 0 },
+      visible: {
+        opacity: 1,
+        transition: {
+          ...baseTransition,
+          delay,
+        },
+      },
+    };
+
+    const scaleVariants = {
+      hidden: { opacity: 0, scale: 0.85 },
+      visible: {
+        opacity: 1,
+        scale: 1,
+        transition: {
+          ...baseTransition,
+          delay,
+        },
+      },
+    };
+
+    const getSlideDirection = (): { x: number | null; y: number | null } => {
+      switch (direction) {
+        case 'up':
+          return { x: 0, y: 30 };
+        case 'down':
+          return { x: 0, y: -30 };
+        case 'left':
+          return { x: 30, y: 0 };
+        case 'right':
+          return { x: -30, y: 0 };
+        default:
+          return { x: 0, y: 30 };
+      }
+    };
+
+    const { x, y } = getSlideDirection();
+
+    const slideVariants = {
+      hidden: { opacity: 0, x: x, y: y },
+      visible: {
+        opacity: 1,
+        x: 0,
+        y: 0,
+        transition: {
+          ...baseTransition,
+          delay,
+        },
+      },
+    };
+
+    const staggerVariants = {
+      hidden: { opacity: 0 },
+      visible: {
+        opacity: 1,
+        transition: {
+          ...baseTransition,
+          delay,
+          staggerChildren,
+          delayChildren: delay,
+        },
+      },
+    };
+
+    switch (variant) {
+      case 'fade':
+        return fadeVariants;
+      case 'slide':
+        return slideVariants;
+      case 'scale':
+        return scaleVariants;
+      case 'stagger':
+        return staggerVariants;
+      default:
+        return fadeVariants;
+    }
   };
 
   return (
-    <motion.div
-      initial={animation !== "none" ? "hidden" : undefined}
-      animate={animation !== "none" ? "visible" : undefined}
-      exit={animation !== "none" ? "exit" : undefined}
-      variants={variants}
-      transition={transition}
-      className={cn(className)}
-      {...props}
-    >
-      {children}
-    </motion.div>
+    <AnimatePresence mode="wait">
+      <motion.div
+        id={id}
+        initial="hidden"
+        whileInView="visible"
+        exit="hidden"
+        viewport={{ once: triggerOnce }}
+        variants={getVariants()}
+        className={className}
+      >
+        {children}
+      </motion.div>
+    </AnimatePresence>
   );
-}
+};
 
-export function StaggerContainer({ children, className, ...props }: any) {
+// Child component for stagger animations
+export const MotionItem = ({
+  children,
+  className = '',
+  delay = 0,
+}: {
+  children: ReactNode;
+  className?: string;
+  delay?: number;
+}) => {
   return (
     <motion.div
-      initial="hidden"
-      animate="visible"
-      exit="exit"
-      variants={staggerContainerVariants}
+      variants={{
+        hidden: { opacity: 0, y: 20 },
+        visible: {
+          opacity: 1,
+          y: 0,
+          transition: {
+            duration: 0.5,
+            ease: [0.22, 1, 0.36, 1],
+            delay,
+          },
+        },
+      }}
       className={className}
-      {...props}
     >
       {children}
     </motion.div>
   );
-}
+};
 
-export function StaggerItem({ children, className, ...props }: any) {
-  return (
-    <motion.div
-      variants={staggerItemVariants}
-      className={className}
-      {...props}
-    >
-      {children}
-    </motion.div>
-  );
-}
+export default MotionWrapper;
