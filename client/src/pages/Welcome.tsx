@@ -360,6 +360,46 @@ const Welcome = () => {
             </MotionWrapper>
           </div>
         </section>
+        
+        {/* Testimonials Section */}
+        <section className="bg-[#f9fafb] py-16 md:py-24">
+          <div className="max-w-7xl mx-auto px-6 text-center">
+            <MotionWrapper variant="fade" className="mb-12">
+              <h2 className="text-3xl md:text-4xl font-semibold text-gray-900 font-montserrat">
+                Loved by Families Everywhere
+              </h2>
+            </MotionWrapper>
+            
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-8 md:gap-10">
+              <MotionWrapper variant="slide" direction="up" delay={0.1}>
+                <div className="bg-white rounded-xl shadow-sm p-8 text-left border border-gray-200 h-full">
+                  <p className="text-gray-700 text-lg leading-relaxed font-opensans">
+                    "WithLove helped us stay on top of appointments and updates for my dad — all without a single group text. It's brought us peace of mind."
+                  </p>
+                  <div className="mt-6 text-sm font-medium text-gray-600">— Angela P., Brooklyn, NY</div>
+                </div>
+              </MotionWrapper>
+
+              <MotionWrapper variant="slide" direction="up" delay={0.2}>
+                <div className="bg-white rounded-xl shadow-sm p-8 text-left border border-gray-200 h-full">
+                  <p className="text-gray-700 text-lg leading-relaxed font-opensans">
+                    "Simple to use and beautifully designed. My siblings and I finally feel like we're working as a team."
+                  </p>
+                  <div className="mt-6 text-sm font-medium text-gray-600">— Derek F., San Diego, CA</div>
+                </div>
+              </MotionWrapper>
+
+              <MotionWrapper variant="slide" direction="up" delay={0.3}>
+                <div className="bg-white rounded-xl shadow-sm p-8 text-left border border-gray-200 h-full">
+                  <p className="text-gray-700 text-lg leading-relaxed font-opensans">
+                    "This app made caregiving feel manageable. I no longer feel like I'm doing this alone."
+                  </p>
+                  <div className="mt-6 text-sm font-medium text-gray-600">— Maria G., Raleigh, NC</div>
+                </div>
+              </MotionWrapper>
+            </div>
+          </div>
+        </section>
 
         {/* Dashboard Preview Section */}
         <section id="dashboard" className="py-16 md:py-24 bg-white">

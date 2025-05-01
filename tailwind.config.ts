@@ -4,6 +4,12 @@ export default {
   darkMode: ["class"],
   content: ["./client/index.html", "./client/src/**/*.{js,jsx,ts,tsx}"],
   theme: {
+    fontFamily: {
+      sans: ['"Inter"', 'ui-sans-serif', 'system-ui'],
+      montserrat: ['"Montserrat"', 'ui-sans-serif', 'system-ui'],
+      opensans: ['"Open Sans"', 'ui-sans-serif', 'system-ui'],
+      lato: ['"Lato"', 'ui-sans-serif', 'system-ui'],
+    },
     extend: {
       borderRadius: {
         lg: "var(--radius)",
@@ -11,6 +17,9 @@ export default {
         sm: "calc(var(--radius) - 4px)",
       },
       colors: {
+        brand: {
+          DEFAULT: '#00795c', // WithLove green
+        },
         background: "hsl(var(--background))",
         foreground: "hsl(var(--foreground))",
         card: {
