@@ -91,17 +91,28 @@ const Welcome = () => {
       </header>
 
       <main className="flex-1">
-        {/* Hero Section */}
-        <section className="py-16 md:py-24 bg-[#E0F2F1]">
-          <div className="container mx-auto px-4">
+        {/* Hero Section with Background Image */}
+        <section className="relative w-full h-screen flex items-center justify-center text-center text-white">
+          {/* Background image with fade overlay */}
+          <div className="absolute inset-0 z-0">
+            <img
+              src="/GettyImages-1390975112-e1712176512942.webp"
+              alt="Caregiver helping elderly woman"
+              className="w-full h-full object-cover opacity-30"
+            />
+            <div className="absolute inset-0 bg-black opacity-30" />
+          </div>
+
+          {/* Foreground text content */}
+          <div className="z-10 px-6 md:px-12 relative">
             <MotionWrapper variant="stagger" className="max-w-4xl mx-auto text-center">
               <MotionItem>
-                <h1 className="text-3xl md:text-4xl lg:text-5xl font-bold text-gray-800 font-montserrat leading-tight mb-6">
+                <h1 className="text-4xl md:text-6xl font-bold mb-4 font-montserrat text-white">
                   Caregiving made calmer.
                 </h1>
               </MotionItem>
               <MotionItem>
-                <p className="text-lg md:text-xl text-gray-600 font-opensans mb-10 max-w-3xl mx-auto">
+                <p className="text-lg md:text-2xl max-w-2xl mx-auto mb-6 font-opensans">
                   WithLove helps you track care tasks, appointments, and updates — all in one shared dashboard.
                 </p>
               </MotionItem>
@@ -110,7 +121,7 @@ const Welcome = () => {
                   <Link href="/signup">
                     <Button 
                       size="lg" 
-                      className="bg-[#00796B] hover:bg-[#00695C] text-white px-8 py-6 text-lg font-medium rounded-lg shadow-md hover:shadow-lg transition-all duration-300"
+                      className="bg-emerald-700 hover:bg-emerald-800 text-white py-3 px-6 text-lg font-medium rounded shadow hover:shadow-lg transition-all duration-300"
                     >
                       Create Account
                     </Button>
@@ -118,8 +129,7 @@ const Welcome = () => {
                   <Link href="/login">
                     <Button
                       size="lg"
-                      variant="outline"
-                      className="border-[#00796B] text-[#00796B] hover:bg-[#E0F2F1] px-8 py-6 text-lg font-medium rounded-lg"
+                      className="bg-white text-emerald-700 border border-emerald-700 py-3 px-6 text-lg font-medium rounded shadow hover:bg-gray-100 transition-all duration-300"
                     >
                       Log In
                     </Button>
@@ -130,7 +140,7 @@ const Welcome = () => {
                 <div className="mt-12 flex justify-center">
                   <button 
                     onClick={() => scrollToSection('features')}
-                    className="flex flex-col items-center text-gray-500 hover:text-[#00796B] transition-colors"
+                    className="flex flex-col items-center text-white hover:text-gray-200 transition-colors"
                   >
                     <span className="text-sm font-medium mb-2">Learn More</span>
                     <ChevronDown className="h-5 w-5 animate-bounce" />
