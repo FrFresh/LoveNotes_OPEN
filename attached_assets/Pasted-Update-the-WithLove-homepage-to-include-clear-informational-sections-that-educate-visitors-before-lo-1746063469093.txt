@@ -1,0 +1,43 @@
+Update the WithLove homepage to include clear informational sections that educate visitors before login or account creation. Keep the design clean, emotional, and modern — aligned with the current WithLove visual style.
+
+📚 Add the following homepage sections (vertically stacked, responsive):
+
+1. **Hero (Already Present or Updated)**
+   - Headline: “Caregiving made calmer.”
+   - Subheading: “WithLove helps you track care tasks, appointments, and updates — all in one shared dashboard.”
+   - CTA buttons: “Create Account” (primary), “Log In” (secondary)
+
+2. **🧩 Features Section**
+   - Title: “What WithLove Helps You Do”
+   - Use icon + text blocks (grid or stacked):
+     - 🗓 Manage appointments
+     - ✅ Track daily care tasks
+     - 📝 Share family notes
+     - 🤝 Invite loved ones to collaborate
+     - 💡 Get AI-powered weekly updates
+
+3. **🔄 How It Works**
+   - Title: “How It Works”
+   - Use 3 steps or a horizontal flow:
+     1. Sign up and set up your loved one’s care
+     2. Add tasks, appointments, and notes
+     3. Invite family members to collaborate and receive updates
+   - Include small UI previews or illustrations beside each step
+
+4. **❤️ About**
+   - Title: “Built With Love, By a Caregiver”
+   - Paragraph copy:
+     > WithLove was inspired by real caregiving challenges — trying to juggle medical portals, missed appointments, and family check-ins. It was built to bring peace of mind, clarity, and connection to families caring for loved ones.
+
+5. **📊 Dashboard Preview**
+   - Title: “Your Home for All Things Care”
+   - Add static preview of the dashboard (or animated GIF/screenshot carousel)
+   - Description: “Appointments, tasks, and shared notes all live here — easy to access, update, and share.”
+
+📐 Layout and Design
+- Use Tailwind CSS grid or flex layouts
+- Maintain consistent color palette (#00796B, #E0F2F1, #FF6F61)
+- Add section dividers with soft transitions
+- Use Framer Motion for fade-ins or slide transitions on scroll
+
+Ensure this homepage can be viewed by anyone before login. Include anchor links in the header: Features, How It Works, About, Dashboard, Log In, Create Account.

@@ -1,35 +1,81 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Link } from 'wouter';
 import { motion } from 'framer-motion';
 import { Button } from '@/components/ui/button';
-import { Heart, Calendar, ClipboardList, Users, ArrowRight } from 'lucide-react';
+import { 
+  Heart, 
+  Calendar, 
+  ClipboardList, 
+  Users, 
+  ArrowRight, 
+  CheckCircle,
+  FileText,
+  RefreshCw,
+  UserPlus,
+  Lightbulb,
+  ChevronDown
+} from 'lucide-react';
 import MotionWrapper, { MotionItem } from '@/components/ui/motion-wrapper';
 
+// Sample dashboard image URLs (replace with actual images in production)
+const dashboardImages = [
+  "https://images.unsplash.com/photo-1611224885990-ab7363d7f2fc?ixlib=rb-1.2.1&auto=format&fit=crop&w=1000&q=80",
+  "https://images.unsplash.com/photo-1484480974693-6ca0a78fb36b?ixlib=rb-1.2.1&auto=format&fit=crop&w=1000&q=80",
+];
+
 const Welcome = () => {
-  // Animation variants for staggered container elements
-  const containerVariants = {
-    hidden: { opacity: 0 },
-    visible: {
-      opacity: 1,
-      transition: {
-        staggerChildren: 0.15,
-        delayChildren: 0.2
-      }
+  const [currentImageIndex, setCurrentImageIndex] = useState(0);
+
+  // Function to handle smooth scrolling
+  const scrollToSection = (id: string) => {
+    const element = document.getElementById(id);
+    if (element) {
+      element.scrollIntoView({ behavior: 'smooth' });
     }
   };
 
   return (
     <div className="min-h-screen flex flex-col bg-[#FAFAFA]">
-      {/* Sticky Header */}
+      {/* Sticky Header with Navigation */}
       <header className="sticky top-0 bg-white/95 backdrop-blur-sm shadow-sm z-50 px-4 py-4">
-        <div className="container mx-auto flex justify-between items-center">
+        <div className="container mx-auto flex flex-col md:flex-row justify-between items-center">
           <Link href="/">
             <div className="flex items-center cursor-pointer">
               <Heart className="text-[#00796B] h-6 w-6 mr-2" />
               <span className="text-xl font-montserrat font-bold text-gray-800">WithLove</span>
             </div>
           </Link>
-          <div className="flex items-center space-x-4">
+          
+          {/* Navigation Links */}
+          <nav className="flex mt-4 md:mt-0 space-x-6 text-sm">
+            <button 
+              onClick={() => scrollToSection('features')}
+              className="text-gray-600 hover:text-[#00796B] font-medium transition-colors"
+            >
+              Features
+            </button>
+            <button 
+              onClick={() => scrollToSection('how-it-works')}
+              className="text-gray-600 hover:text-[#00796B] font-medium transition-colors"
+            >
+              How It Works
+            </button>
+            <button 
+              onClick={() => scrollToSection('about')}
+              className="text-gray-600 hover:text-[#00796B] font-medium transition-colors"
+            >
+              About
+            </button>
+            <button 
+              onClick={() => scrollToSection('dashboard')}
+              className="text-gray-600 hover:text-[#00796B] font-medium transition-colors"
+            >
+              Dashboard
+            </button>
+          </nav>
+          
+          {/* Auth Buttons */}
+          <div className="flex items-center space-x-4 mt-4 md:mt-0">
             <Link href="/login">
               <span className="text-[#00796B] hover:text-[#00695C] font-medium cursor-pointer">
                 Log In
@@ -51,12 +97,12 @@ const Welcome = () => {
             <MotionWrapper variant="stagger" className="max-w-4xl mx-auto text-center">
               <MotionItem>
                 <h1 className="text-3xl md:text-4xl lg:text-5xl font-bold text-gray-800 font-montserrat leading-tight mb-6">
-                  Caregiving can be chaotic. <span className="text-[#00796B]">WithLove</span> helps you bring it all together.
+                  Caregiving made calmer.
                 </h1>
               </MotionItem>
               <MotionItem>
                 <p className="text-lg md:text-xl text-gray-600 font-opensans mb-10 max-w-3xl mx-auto">
-                  Coordinate appointments, daily tasks, and family updates — all in one place, with care.
+                  WithLove helps you track care tasks, appointments, and updates — all in one shared dashboard.
                 </p>
               </MotionItem>
               <MotionItem>
@@ -66,113 +112,308 @@ const Welcome = () => {
                       size="lg" 
                       className="bg-[#00796B] hover:bg-[#00695C] text-white px-8 py-6 text-lg font-medium rounded-lg shadow-md hover:shadow-lg transition-all duration-300"
                     >
-                      Get Started
+                      Create Account
                     </Button>
                   </Link>
-                  <Button
-                    size="lg"
-                    variant="outline"
-                    className="border-[#00796B] text-[#00796B] hover:bg-[#E0F2F1] px-8 py-6 text-lg font-medium rounded-lg"
-                    onClick={() => {
-                      const howItWorksSection = document.getElementById('how-it-works');
-                      howItWorksSection?.scrollIntoView({ behavior: 'smooth' });
-                    }}
+                  <Link href="/login">
+                    <Button
+                      size="lg"
+                      variant="outline"
+                      className="border-[#00796B] text-[#00796B] hover:bg-[#E0F2F1] px-8 py-6 text-lg font-medium rounded-lg"
+                    >
+                      Log In
+                    </Button>
+                  </Link>
+                </div>
+              </MotionItem>
+              <MotionItem>
+                <div className="mt-12 flex justify-center">
+                  <button 
+                    onClick={() => scrollToSection('features')}
+                    className="flex flex-col items-center text-gray-500 hover:text-[#00796B] transition-colors"
                   >
-                    See How It Works
-                  </Button>
+                    <span className="text-sm font-medium mb-2">Learn More</span>
+                    <ChevronDown className="h-5 w-5 animate-bounce" />
+                  </button>
                 </div>
               </MotionItem>
             </MotionWrapper>
           </div>
         </section>
 
-        {/* How It Works Section */}
-        <section id="how-it-works" className="py-16 md:py-24 bg-white">
+        {/* Features Section */}
+        <section id="features" className="py-16 md:py-24 bg-white">
           <div className="container mx-auto px-4">
             <MotionWrapper variant="fade" className="mb-16 text-center">
               <h2 className="text-2xl md:text-3xl font-bold text-gray-800 font-montserrat mb-4">
-                How WithLove Works
+                What WithLove Helps You Do
               </h2>
               <p className="text-gray-600 font-opensans max-w-2xl mx-auto">
-                A simple, intuitive platform designed specifically for caregivers and their families.
+                Tools designed specifically for caregivers and their families to simplify your care journey.
               </p>
             </MotionWrapper>
 
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-8 max-w-5xl mx-auto">
-              {/* Column 1 */}
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 max-w-6xl mx-auto">
+              {/* Feature 1 */}
               <MotionWrapper 
                 variant="slide" 
                 direction="up" 
                 delay={0.1} 
-                className="bg-white rounded-xl p-6 shadow-md hover:shadow-lg transition-all duration-300 border-t-4 border-[#00796B]"
+                className="bg-white rounded-xl p-6 shadow-md hover:shadow-lg transition-all duration-300"
               >
                 <div className="p-4 bg-[#E0F2F1] rounded-full inline-block mb-4">
                   <Calendar className="h-8 w-8 text-[#00796B]" />
                 </div>
                 <h3 className="text-xl font-bold font-montserrat text-gray-800 mb-3">
-                  Organize Appointments
+                  Manage appointments
                 </h3>
                 <p className="text-gray-600 font-opensans">
-                  Sync and manage upcoming medical visits, therapies, and important dates in one intuitive calendar.
+                  Track medical visits, therapies, and important dates in one intuitive calendar that syncs with your healthcare providers.
                 </p>
               </MotionWrapper>
 
-              {/* Column 2 */}
+              {/* Feature 2 */}
               <MotionWrapper 
                 variant="slide" 
                 direction="up" 
                 delay={0.2} 
-                className="bg-white rounded-xl p-6 shadow-md hover:shadow-lg transition-all duration-300 border-t-4 border-[#FF6F61]"
+                className="bg-white rounded-xl p-6 shadow-md hover:shadow-lg transition-all duration-300"
               >
-                <div className="p-4 bg-[#FFEBE9] rounded-full inline-block mb-4">
-                  <ClipboardList className="h-8 w-8 text-[#FF6F61]" />
+                <div className="p-4 bg-[#E0F2F1] rounded-full inline-block mb-4">
+                  <CheckCircle className="h-8 w-8 text-[#00796B]" />
                 </div>
                 <h3 className="text-xl font-bold font-montserrat text-gray-800 mb-3">
-                  Track Daily Tasks
+                  Track daily care tasks
                 </h3>
                 <p className="text-gray-600 font-opensans">
-                  Manage medications, exercises, and daily care routines with simple checklists and timely reminders.
+                  Create and complete medication schedules, exercises, and daily care routines with simple checklists and timely reminders.
                 </p>
               </MotionWrapper>
 
-              {/* Column 3 */}
+              {/* Feature 3 */}
               <MotionWrapper 
                 variant="slide" 
                 direction="up" 
                 delay={0.3} 
-                className="bg-white rounded-xl p-6 shadow-md hover:shadow-lg transition-all duration-300 border-t-4 border-[#00796B]"
+                className="bg-white rounded-xl p-6 shadow-md hover:shadow-lg transition-all duration-300"
               >
                 <div className="p-4 bg-[#E0F2F1] rounded-full inline-block mb-4">
-                  <Users className="h-8 w-8 text-[#00796B]" />
+                  <FileText className="h-8 w-8 text-[#00796B]" />
                 </div>
                 <h3 className="text-xl font-bold font-montserrat text-gray-800 mb-3">
-                  Share Family Updates
+                  Share family notes
                 </h3>
                 <p className="text-gray-600 font-opensans">
-                  Keep everyone in the loop with shared notes, progress updates, and important care information.
+                  Keep everyone informed with shared notes, updates on care progress, and important information visible to all family members.
+                </p>
+              </MotionWrapper>
+
+              {/* Feature 4 */}
+              <MotionWrapper 
+                variant="slide" 
+                direction="up" 
+                delay={0.4} 
+                className="bg-white rounded-xl p-6 shadow-md hover:shadow-lg transition-all duration-300"
+              >
+                <div className="p-4 bg-[#E0F2F1] rounded-full inline-block mb-4">
+                  <UserPlus className="h-8 w-8 text-[#00796B]" />
+                </div>
+                <h3 className="text-xl font-bold font-montserrat text-gray-800 mb-3">
+                  Invite loved ones to collaborate
+                </h3>
+                <p className="text-gray-600 font-opensans">
+                  Add family members to your care team so everyone stays in the loop, can contribute, and help manage responsibilities.
+                </p>
+              </MotionWrapper>
+
+              {/* Feature 5 */}
+              <MotionWrapper 
+                variant="slide" 
+                direction="up" 
+                delay={0.5} 
+                className="bg-white rounded-xl p-6 shadow-md hover:shadow-lg transition-all duration-300"
+              >
+                <div className="p-4 bg-[#FFEBE9] rounded-full inline-block mb-4">
+                  <Lightbulb className="h-8 w-8 text-[#FF6F61]" />
+                </div>
+                <h3 className="text-xl font-bold font-montserrat text-gray-800 mb-3">
+                  Get AI-powered weekly updates
+                </h3>
+                <p className="text-gray-600 font-opensans">
+                  Receive smart summaries and insights about care patterns, appointment history, and upcoming schedule changes.
                 </p>
               </MotionWrapper>
             </div>
           </div>
         </section>
 
-        {/* Emotional CTA Block */}
-        <section className="py-16 md:py-20 bg-[#E0F2F1]">
+        {/* How It Works Section */}
+        <section id="how-it-works" className="py-16 md:py-24 bg-[#FAFAFA]">
+          <div className="container mx-auto px-4">
+            <MotionWrapper variant="fade" className="mb-16 text-center">
+              <h2 className="text-2xl md:text-3xl font-bold text-gray-800 font-montserrat mb-4">
+                How It Works
+              </h2>
+              <p className="text-gray-600 font-opensans max-w-2xl mx-auto">
+                WithLove makes getting started with organized caregiving simple and intuitive.
+              </p>
+            </MotionWrapper>
+
+            <div className="max-w-5xl mx-auto">
+              {/* Step 1 */}
+              <MotionWrapper variant="fade" delay={0.1}>
+                <div className="flex flex-col md:flex-row items-center mb-16 gap-8">
+                  <div className="md:w-1/2 order-2 md:order-1">
+                    <div className="rounded-full bg-[#00796B] text-white w-8 h-8 flex items-center justify-center font-bold mb-4">1</div>
+                    <h3 className="text-xl md:text-2xl font-bold font-montserrat text-gray-800 mb-3">
+                      Sign up and set up your loved one's care
+                    </h3>
+                    <p className="text-gray-600 font-opensans">
+                      Create your account in minutes. Add details about the person you're caring for, including their needs, preferences, and any special instructions.
+                    </p>
+                  </div>
+                  <div className="md:w-1/2 order-1 md:order-2">
+                    <div className="bg-white p-4 rounded-xl shadow-md">
+                      <img 
+                        src="https://images.unsplash.com/photo-1554224155-1696413565d3?ixlib=rb-1.2.1&auto=format&fit=crop&w=800&q=80" 
+                        alt="Signup process interface" 
+                        className="rounded-lg w-full h-48 object-cover"
+                      />
+                    </div>
+                  </div>
+                </div>
+              </MotionWrapper>
+
+              {/* Step 2 */}
+              <MotionWrapper variant="fade" delay={0.2}>
+                <div className="flex flex-col md:flex-row items-center mb-16 gap-8">
+                  <div className="md:w-1/2">
+                    <div className="bg-white p-4 rounded-xl shadow-md">
+                      <img 
+                        src="https://images.unsplash.com/photo-1517842645767-c639042777db?ixlib=rb-1.2.1&auto=format&fit=crop&w=800&q=80" 
+                        alt="Tasks and appointments interface" 
+                        className="rounded-lg w-full h-48 object-cover"
+                      />
+                    </div>
+                  </div>
+                  <div className="md:w-1/2">
+                    <div className="rounded-full bg-[#00796B] text-white w-8 h-8 flex items-center justify-center font-bold mb-4">2</div>
+                    <h3 className="text-xl md:text-2xl font-bold font-montserrat text-gray-800 mb-3">
+                      Add tasks, appointments, and notes
+                    </h3>
+                    <p className="text-gray-600 font-opensans">
+                      Build your care plan by adding recurring tasks, sync or manually add appointments, and create notes to document important information.
+                    </p>
+                  </div>
+                </div>
+              </MotionWrapper>
+
+              {/* Step 3 */}
+              <MotionWrapper variant="fade" delay={0.3}>
+                <div className="flex flex-col md:flex-row items-center gap-8">
+                  <div className="md:w-1/2 order-2 md:order-1">
+                    <div className="rounded-full bg-[#00796B] text-white w-8 h-8 flex items-center justify-center font-bold mb-4">3</div>
+                    <h3 className="text-xl md:text-2xl font-bold font-montserrat text-gray-800 mb-3">
+                      Invite family members to collaborate
+                    </h3>
+                    <p className="text-gray-600 font-opensans">
+                      Share access with your care team so everyone can view updates, add notes, mark tasks complete, and receive notifications when needed.
+                    </p>
+                  </div>
+                  <div className="md:w-1/2 order-1 md:order-2">
+                    <div className="bg-white p-4 rounded-xl shadow-md">
+                      <img 
+                        src="https://images.unsplash.com/photo-1573497620053-ea5300f94f21?ixlib=rb-1.2.1&auto=format&fit=crop&w=800&q=80" 
+                        alt="Family collaboration interface" 
+                        className="rounded-lg w-full h-48 object-cover"
+                      />
+                    </div>
+                  </div>
+                </div>
+              </MotionWrapper>
+            </div>
+          </div>
+        </section>
+
+        {/* About Section */}
+        <section id="about" className="py-16 md:py-24 bg-[#E0F2F1]">
           <div className="container mx-auto px-4">
             <MotionWrapper variant="fade" className="max-w-3xl mx-auto text-center">
+              <h2 className="text-2xl md:text-3xl font-bold text-gray-800 font-montserrat mb-8">
+                Built With Love, By a Caregiver
+              </h2>
               <blockquote className="text-xl md:text-2xl text-gray-700 font-montserrat italic mb-8">
-                "Built by a caregiver who wanted more peace of mind for his family."
+                "WithLove was inspired by real caregiving challenges — trying to juggle medical portals, missed appointments, and family check-ins. It was built to bring peace of mind, clarity, and connection to families caring for loved ones."
               </blockquote>
               <p className="text-gray-600 font-opensans mb-10 max-w-2xl mx-auto">
-                WithLove was created from firsthand experience with the challenges of coordinating care. 
-                Our mission is to reduce stress and bring clarity to the caregiving journey.
+                Our mission is to reduce stress and bring harmony to the caregiving journey, helping families provide the best care possible while taking care of themselves too.
               </p>
               <Link href="/signup">
                 <Button className="bg-[#00796B] hover:bg-[#00695C] text-white group">
-                  See A Demo
+                  Join Our Community
                   <ArrowRight className="ml-2 h-4 w-4 group-hover:translate-x-1 transition-transform" />
                 </Button>
               </Link>
+            </MotionWrapper>
+          </div>
+        </section>
+
+        {/* Dashboard Preview Section */}
+        <section id="dashboard" className="py-16 md:py-24 bg-white">
+          <div className="container mx-auto px-4">
+            <MotionWrapper variant="fade" className="max-w-5xl mx-auto">
+              <div className="text-center mb-12">
+                <h2 className="text-2xl md:text-3xl font-bold text-gray-800 font-montserrat mb-4">
+                  Your Home for All Things Care
+                </h2>
+                <p className="text-gray-600 font-opensans max-w-2xl mx-auto">
+                  Appointments, tasks, and shared notes all live here — easy to access, update, and share.
+                </p>
+              </div>
+
+              {/* Dashboard Preview */}
+              <motion.div 
+                className="relative bg-white rounded-xl shadow-xl p-4 overflow-hidden"
+                initial={{ opacity: 0, y: 20 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.5 }}
+                viewport={{ once: true }}
+              >
+                <img 
+                  src={dashboardImages[currentImageIndex]} 
+                  alt="WithLove Dashboard Preview" 
+                  className="rounded-lg w-full object-cover border border-gray-100" 
+                />
+                
+                {/* Navigation Dots */}
+                <div className="flex justify-center mt-6 space-x-2">
+                  {dashboardImages.map((_, index) => (
+                    <button
+                      key={index}
+                      onClick={() => setCurrentImageIndex(index)}
+                      className={`h-3 w-3 rounded-full transition-all duration-300 ${
+                        currentImageIndex === index ? 'bg-[#00796B]' : 'bg-gray-300'
+                      }`}
+                      aria-label={`View dashboard screenshot ${index + 1}`}
+                    />
+                  ))}
+                </div>
+              </motion.div>
+
+              <div className="text-center mt-12">
+                <p className="text-gray-600 font-opensans mb-8 max-w-2xl mx-auto">
+                  Experience the clarity and ease of a dashboard designed specifically for caregivers. 
+                  Everything you need, right where you need it.
+                </p>
+                <Link href="/signup">
+                  <Button 
+                    size="lg" 
+                    className="bg-[#00796B] hover:bg-[#00695C] text-white px-8 py-6 text-lg font-medium rounded-lg shadow-md hover:shadow-lg transition-all duration-300"
+                  >
+                    Get Started Today
+                  </Button>
+                </Link>
+              </div>
             </MotionWrapper>
           </div>
         </section>
