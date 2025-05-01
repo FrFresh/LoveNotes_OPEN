@@ -17,14 +17,7 @@ import {
 } from 'lucide-react';
 import MotionWrapper, { MotionItem } from '@/components/ui/motion-wrapper';
 
-// Sample dashboard image URLs (replace with actual images in production)
-const dashboardImages = [
-  "https://images.unsplash.com/photo-1611224885990-ab7363d7f2fc?ixlib=rb-1.2.1&auto=format&fit=crop&w=1000&q=80",
-  "https://images.unsplash.com/photo-1484480974693-6ca0a78fb36b?ixlib=rb-1.2.1&auto=format&fit=crop&w=1000&q=80",
-];
-
 const Welcome = () => {
-  const [currentImageIndex, setCurrentImageIndex] = useState(0);
 
   // Function to handle smooth scrolling
   const scrollToSection = (id: string) => {
@@ -381,7 +374,7 @@ const Welcome = () => {
                 </p>
               </div>
 
-              {/* Dashboard Preview */}
+              {/* Dashboard Preview with GIF */}
               <motion.div 
                 className="relative bg-white rounded-xl shadow-xl p-4 overflow-hidden"
                 initial={{ opacity: 0, y: 20 }}
@@ -390,24 +383,17 @@ const Welcome = () => {
                 viewport={{ once: true }}
               >
                 <img 
-                  src={dashboardImages[currentImageIndex]} 
+                  src="/gif_withlove.gif" 
                   alt="WithLove Dashboard Preview" 
-                  className="rounded-lg w-full object-cover border border-gray-100" 
+                  className="rounded-lg w-full max-w-[800px] h-auto mx-auto shadow-xl" 
                 />
                 
-                {/* Navigation Dots */}
-                <div className="flex justify-center mt-6 space-x-2">
-                  {dashboardImages.map((_, index) => (
-                    <button
-                      key={index}
-                      onClick={() => setCurrentImageIndex(index)}
-                      className={`h-3 w-3 rounded-full transition-all duration-300 ${
-                        currentImageIndex === index ? 'bg-[#00796B]' : 'bg-gray-300'
-                      }`}
-                      aria-label={`View dashboard screenshot ${index + 1}`}
-                    />
-                  ))}
-                </div>
+                {/* Static Image as Fallback */}
+                <img 
+                  src="/dashboard_preview.png" 
+                  alt="WithLove Dashboard Static Preview" 
+                  className="hidden rounded-lg w-full max-w-[800px] h-auto mx-auto mt-6 shadow-md" 
+                />
               </motion.div>
 
               <div className="text-center mt-12">
