@@ -34,6 +34,7 @@ export default function AuthPage() {
           title: 'Welcome back!',
           description: 'You have successfully logged in',
         });
+        // Skip onboarding for returning users
         navigate('/dashboard');
       } else {
         // Create new user
@@ -67,7 +68,8 @@ export default function AuthPage() {
           title: 'Account created!',
           description: 'Your account has been successfully created',
         });
-        navigate('/dashboard');
+        // New users should see the onboarding flow
+        navigate('/onboarding');
       }
     } catch (error: any) {
       toast({
