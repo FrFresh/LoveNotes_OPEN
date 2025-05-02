@@ -11,6 +11,7 @@ import Home from "@/pages/home";
 import Welcome from "@/pages/Welcome";
 import Onboarding from "@/pages/Onboarding";
 import AuthPage from "@/pages/AuthPage";
+import SignupNew from "@/pages/signup-new";
 import Dashboard from "@/pages/dashboard";
 import NewAppointment from "@/pages/appointments/new";
 import NotFound from "@/pages/not-found";
@@ -38,11 +39,7 @@ function AppRouter() {
           </>
         )} />
         <Route path="/signup" component={() => (
-          <>
-            <Navbar />
-            <AuthPage />
-            <Footer />
-          </>
+          <SignupNew />
         )} />
         <Route path="/onboarding" component={() => (
           <ProtectedRoute>
