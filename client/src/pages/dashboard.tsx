@@ -13,7 +13,8 @@ import {
   Card, 
   CardContent, 
   CardHeader, 
-  CardTitle 
+  CardTitle,
+  CardDescription 
 } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -46,6 +47,8 @@ import CareTaskItem from "@/components/CareTaskItem";
 import CareTaskList from "@/components/CareTaskList";
 import SkeletonTaskCard from "@/components/SkeletonTaskCard";
 import SkeletonNoteCard from "@/components/SkeletonNoteCard";
+import DashboardHeader from "@/components/DashboardHeader";
+import MotionWrapper from "@/components/ui/motion-wrapper";
 
 const Dashboard = () => {
   const { currentUser } = useAuth();
@@ -273,32 +276,12 @@ const Dashboard = () => {
       
       {/* Dashboard Content */}
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        <div className="md:flex md:items-center md:justify-between mb-8">
-          <div>
-            <h1 className="text-2xl font-bold text-gray-900">Welcome back, {firstName}</h1>
-            <p className="mt-1 text-sm text-gray-600">Here's what's happening with your caregiving today.</p>
-          </div>
-          <div className="mt-4 md:mt-0 flex space-x-3">
-            <Button onClick={() => setCareTaskModalOpen(true)}>
-              <PlusIcon className="mr-2 h-4 w-4" />
-              Add Care Task
-            </Button>
-            <Button 
-              onClick={() => navigate("/appointments/new")}
-              variant="default"
-            >
-              <PlusIcon className="mr-2 h-4 w-4" />
-              Add Appointment
-            </Button>
-            <Button 
-              variant="outline"
-              onClick={() => setShowCalendarView(!showCalendarView)}
-            >
-              <CalendarIcon className="mr-2 h-4 w-4" />
-              {showCalendarView ? "Hide Calendar" : "Manage Appointments"}
-            </Button>
-          </div>
-        </div>
+        <DashboardHeader 
+          onAddTask={() => setCareTaskModalOpen(true)}
+          onAddAppointment={() => navigate("/appointments/new")}
+          onManageAppointments={() => setShowCalendarView(!showCalendarView)}
+          careCondition="Stroke recovery and mobility support"
+        />
         
         {/* Calendar View when enabled */}
         {showCalendarView && (
@@ -315,18 +298,38 @@ const Dashboard = () => {
         )}
         
         {/* Dashboard Grid */}
-        <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
+        <div className="grid grid-cols-1 gap-8 lg:grid-cols-3">
           {/* 1. Upcoming Appointments Section */}
-          <div className="lg:col-span-1">
-            <EpicAppointments useMockData={true} />
-          </div>
+          <MotionWrapper variant="fade" delay={0.1} className="lg:col-span-1">
+            <Card className="border-t-4 border-t-brand shadow-md hover:shadow-lg transition-shadow duration-300">
+              <CardHeader className="pb-2">
+                <CardTitle className="text-lg font-bold flex items-center">
+                  <CalendarIcon className="h-5 w-5 mr-2 text-brand" />
+                  Upcoming Appointments
+                </CardTitle>
+                <CardDescription>
+                  Synced with your healthcare providers
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                <EpicAppointments useMockData={true} />
+              </CardContent>
+            </Card>
+          </MotionWrapper>
           
           {/* 2. Daily Care Tasks Section */}
-          <Card>
-            <CardHeader>
-              <CardTitle className="text-lg font-medium">Daily Care Tasks</CardTitle>
-            </CardHeader>
-            <CardContent>
+          <MotionWrapper variant="fade" delay={0.2} className="lg:col-span-1">
+            <Card className="border-t-4 border-t-brand shadow-md hover:shadow-lg transition-shadow duration-300">
+              <CardHeader className="pb-2">
+                <CardTitle className="text-lg font-bold flex items-center">
+                  <CheckIcon className="h-5 w-5 mr-2 text-brand" />
+                  Daily Care Tasks
+                </CardTitle>
+                <CardDescription>
+                  Track your caregiving activities
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
               {tasksError ? (
                 <div className="text-center py-4 text-red-500">
                   <p>{tasksError}</p>
@@ -440,13 +443,21 @@ const Dashboard = () => {
               )}
             </CardContent>
           </Card>
+          </MotionWrapper>
           
           {/* 3. Family Notes/Updates Section */}
-          <Card>
-            <CardHeader>
-              <CardTitle className="text-lg font-medium">Family Notes & Updates</CardTitle>
-            </CardHeader>
-            <CardContent>
+          <MotionWrapper variant="fade" delay={0.3} className="lg:col-span-1">
+            <Card className="border-t-4 border-t-brand shadow-md hover:shadow-lg transition-shadow duration-300">
+              <CardHeader className="pb-2">
+                <CardTitle className="text-lg font-bold flex items-center">
+                  <BookOpenIcon className="h-5 w-5 mr-2 text-brand" />
+                  Family Notes & Updates
+                </CardTitle>
+                <CardDescription>
+                  Share information with everyone involved
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
               {notesLoading ? (
                 <div>
                   <SkeletonNoteCard />
@@ -530,6 +541,7 @@ const Dashboard = () => {
               )}
             </CardContent>
           </Card>
+          </MotionWrapper>
         </div>
         
         {/* Support Community Section */}

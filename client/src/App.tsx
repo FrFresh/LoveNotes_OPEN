@@ -12,7 +12,7 @@ import Welcome from "@/pages/Welcome";
 import Onboarding from "@/pages/Onboarding";
 import AuthPage from "@/pages/AuthPage";
 import SignupNew from "@/pages/signup-new";
-import Dashboard from "@/pages/dashboard";
+import Dashboard from "@/pages/dashboard-updated";
 import NewAppointment from "@/pages/appointments/new";
 import NotFound from "@/pages/not-found";
 import DashboardDev from "@/pages/dashboard-dev";
