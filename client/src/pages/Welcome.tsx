@@ -98,7 +98,7 @@ const Welcome = () => {
 
           {/* Foreground text content */}
           <div className="z-10 px-6 md:px-12 relative">
-            <MotionWrapper variant="stagger" className="max-w-4xl mx-auto text-center">
+            <MotionWrapper variant="fade" className="max-w-4xl mx-auto text-center">
               <MotionItem>
                 <h1 className="text-4xl md:text-6xl font-bold mb-4 font-montserrat text-white">
                   Caregiving made calmer.
