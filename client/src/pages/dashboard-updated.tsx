@@ -41,6 +41,7 @@ import CareTaskList from "@/components/CareTaskList";
 import SkeletonTaskCard from "@/components/SkeletonTaskCard";
 import SkeletonNoteCard from "@/components/SkeletonNoteCard";
 import DashboardHeader from "@/components/DashboardHeader";
+import ConditionResources from "@/components/ConditionResources";
 import MotionWrapper from "@/components/ui/motion-wrapper";
 
 const Dashboard = () => {
@@ -526,36 +527,55 @@ const Dashboard = () => {
           </MotionWrapper>
         </div>
         
+        {/* Condition-specific Resources */}
+        <ConditionResources condition="stroke" />
+        
         {/* Support Community Section */}
         <Card className="mt-8">
           <CardHeader>
-            <CardTitle className="text-lg font-medium">Support Community</CardTitle>
+            <CardTitle className="text-lg font-medium flex items-center">
+              <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 mr-2 text-brand" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                <circle cx="9" cy="7" r="4"></circle>
+                <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+                <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+              </svg>
+              Support Community
+            </CardTitle>
           </CardHeader>
           <CardContent>
             <div className="grid gap-6 md:grid-cols-2">
               {/* Community Events */}
               <div>
-                <h3 className="text-sm font-medium text-gray-700 mb-3">Upcoming Events</h3>
+                <h3 className="text-sm font-medium text-gray-700 mb-3 flex items-center">
+                  <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4 mr-1 text-brand" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                    <rect width="18" height="18" x="3" y="4" rx="2" ry="2"></rect>
+                    <line x1="16" x2="16" y1="2" y2="6"></line>
+                    <line x1="8" x2="8" y1="2" y2="6"></line>
+                    <line x1="3" x2="21" y1="10" y2="10"></line>
+                  </svg>
+                  Upcoming Events
+                </h3>
                 <div className="space-y-3">
                   {/* Event 1 */}
-                  <div className="border border-gray-200 rounded-md p-3">
+                  <div className="border border-gray-200 rounded-md p-3 hover:shadow-sm transition-shadow">
                     <p className="font-medium text-gray-900">Virtual Support Group</p>
-                    <p className="text-sm text-gray-500">Mar 18, 7:00 PM - 8:30 PM</p>
+                    <p className="text-sm text-gray-500">May 18, 7:00 PM - 8:30 PM</p>
                     <div className="mt-2 flex">
-                      <Button variant="link" size="sm" className="h-auto p-0 text-xs text-primary hover:text-primary-800">View Details</Button>
+                      <Button variant="link" size="sm" className="h-auto p-0 text-xs text-brand hover:text-brand/80">View Details</Button>
                       <span className="mx-2 text-gray-300">|</span>
-                      <Button variant="link" size="sm" className="h-auto p-0 text-xs text-primary hover:text-primary-800">Join Event</Button>
+                      <Button variant="link" size="sm" className="h-auto p-0 text-xs text-brand hover:text-brand/80">Join Event</Button>
                     </div>
                   </div>
                   
                   {/* Event 2 */}
-                  <div className="border border-gray-200 rounded-md p-3">
+                  <div className="border border-gray-200 rounded-md p-3 hover:shadow-sm transition-shadow">
                     <p className="font-medium text-gray-900">Caregiver Workshop: Stress Management</p>
-                    <p className="text-sm text-gray-500">Mar 23, 6:00 PM - 7:00 PM</p>
+                    <p className="text-sm text-gray-500">May 23, 6:00 PM - 7:00 PM</p>
                     <div className="mt-2 flex">
-                      <Button variant="link" size="sm" className="h-auto p-0 text-xs text-primary hover:text-primary-800">View Details</Button>
+                      <Button variant="link" size="sm" className="h-auto p-0 text-xs text-brand hover:text-brand/80">View Details</Button>
                       <span className="mx-2 text-gray-300">|</span>
-                      <Button variant="link" size="sm" className="h-auto p-0 text-xs text-primary hover:text-primary-800">Join Event</Button>
+                      <Button variant="link" size="sm" className="h-auto p-0 text-xs text-brand hover:text-brand/80">Join Event</Button>
                     </div>
                   </div>
                 </div>
@@ -563,32 +583,37 @@ const Dashboard = () => {
               
               {/* Recent Discussions */}
               <div>
-                <h3 className="text-sm font-medium text-gray-700 mb-3">Recent Discussions</h3>
+                <h3 className="text-sm font-medium text-gray-700 mb-3 flex items-center">
+                  <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4 mr-1 text-brand" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+                  </svg>
+                  Recent Discussions
+                </h3>
                 <div className="space-y-3">
                   {/* Discussion 1 */}
-                  <div className="border border-gray-200 rounded-md p-3">
+                  <div className="border border-gray-200 rounded-md p-3 hover:shadow-sm transition-shadow">
                     <p className="font-medium text-gray-900">Tips for handling caregiver burnout?</p>
                     <p className="text-sm text-gray-500">Started by Maria K. • 12 replies</p>
                     <div className="mt-2">
-                      <Button variant="link" size="sm" className="h-auto p-0 text-xs text-primary hover:text-primary-800">Read More</Button>
+                      <Button variant="link" size="sm" className="h-auto p-0 text-xs text-brand hover:text-brand/80">Read More</Button>
                     </div>
                   </div>
                   
                   {/* Discussion 2 */}
-                  <div className="border border-gray-200 rounded-md p-3">
+                  <div className="border border-gray-200 rounded-md p-3 hover:shadow-sm transition-shadow">
                     <p className="font-medium text-gray-900">Recommended mobility aids for seniors?</p>
                     <p className="text-sm text-gray-500">Started by James T. • 8 replies</p>
                     <div className="mt-2">
-                      <Button variant="link" size="sm" className="h-auto p-0 text-xs text-primary hover:text-primary-800">Read More</Button>
+                      <Button variant="link" size="sm" className="h-auto p-0 text-xs text-brand hover:text-brand/80">Read More</Button>
                     </div>
                   </div>
                   
                   {/* Discussion 3 */}
-                  <div className="border border-gray-200 rounded-md p-3">
+                  <div className="border border-gray-200 rounded-md p-3 hover:shadow-sm transition-shadow">
                     <p className="font-medium text-gray-900">How do you find time for yourself?</p>
                     <p className="text-sm text-gray-500">Started by You • 5 replies</p>
                     <div className="mt-2">
-                      <Button variant="link" size="sm" className="h-auto p-0 text-xs text-primary hover:text-primary-800">Read More</Button>
+                      <Button variant="link" size="sm" className="h-auto p-0 text-xs text-brand hover:text-brand/80">Read More</Button>
                     </div>
                   </div>
                 </div>
@@ -596,7 +621,11 @@ const Dashboard = () => {
             </div>
             
             <div className="mt-6 flex justify-center">
-              <Button>
+              <Button className="bg-brand hover:bg-brand/90 text-white">
+                <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4 mr-2" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M12 5v14"></path>
+                  <path d="M5 12h14"></path>
+                </svg>
                 Start New Discussion
               </Button>
             </div>
