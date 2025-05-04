@@ -17,6 +17,7 @@ import {
   X as XIcon
 } from 'lucide-react';
 import MotionWrapper, { MotionItem } from '@/components/ui/motion-wrapper';
+import ImageCarousel from '@/components/ImageCarousel';
 
 const Welcome = () => {
 
@@ -258,23 +259,88 @@ const Welcome = () => {
         {/* Why It Matters Section */}
         <section className="py-20 md:py-24 bg-[#F7F8FA]">
           <div className="container mx-auto px-6 md:px-8">
-            <MotionWrapper variant="fade" delay={0.1} className="max-w-3xl mx-auto text-center">
+            <MotionWrapper variant="fade" delay={0.1} className="max-w-3xl mx-auto text-center mb-12">
               <h2 className="text-2xl md:text-3xl lg:text-4xl font-semibold mb-6 text-gray-800 font-lato">
                 Because caregiving shouldn't feel like a solo mission.
               </h2>
               <p className="text-lg md:text-xl text-gray-600 leading-relaxed font-inter">
                 Whether you're helping a parent recover, managing medications, or juggling appointments across systems — it's a lot. WithLove brings everything into one place, so your focus can stay where it matters most: on the people you love.
               </p>
-              
-              {/* Subtle divider with heart icon */}
-              <div className="mt-16 flex justify-center items-center">
-                <div className="h-px w-16 bg-gray-200"></div>
-                <div className="mx-4 text-[#00796B] opacity-80">
-                  <Heart className="h-6 w-6" />
-                </div>
-                <div className="h-px w-16 bg-gray-200"></div>
-              </div>
             </MotionWrapper>
+            
+            {/* Family and Caregiving Image Gallery */}
+            <div className="max-w-5xl mx-auto mt-16">
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-6 md:gap-8">
+                <MotionWrapper 
+                  variant="slide" 
+                  direction="up" 
+                  delay={0.1} 
+                  className="col-span-1 aspect-square"
+                >
+                  <div className="relative h-full rounded-2xl overflow-hidden shadow-md hover:shadow-lg transition-shadow">
+                    <img 
+                      src="/GettyImages-641818592.jpeg" 
+                      alt="Multigenerational family spending time together" 
+                      className="w-full h-full object-cover" 
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/70 to-transparent flex items-end p-6">
+                      <p className="text-white font-medium text-sm md:text-base font-inter">
+                        Families navigating care journeys together
+                      </p>
+                    </div>
+                  </div>
+                </MotionWrapper>
+                
+                <MotionWrapper 
+                  variant="slide" 
+                  direction="up" 
+                  delay={0.2} 
+                  className="col-span-1 aspect-square"
+                >
+                  <div className="relative h-full rounded-2xl overflow-hidden shadow-md hover:shadow-lg transition-shadow">
+                    <img 
+                      src="/GettyImages-1073796694.jpeg" 
+                      alt="Caregiver helping senior family member" 
+                      className="w-full h-full object-cover" 
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/70 to-transparent flex items-end p-6">
+                      <p className="text-white font-medium text-sm md:text-base font-inter">
+                        Supporting with compassion and dignity
+                      </p>
+                    </div>
+                  </div>
+                </MotionWrapper>
+                
+                <MotionWrapper 
+                  variant="slide" 
+                  direction="up" 
+                  delay={0.3} 
+                  className="col-span-1 aspect-square"
+                >
+                  <div className="relative h-full rounded-2xl overflow-hidden shadow-md hover:shadow-lg transition-shadow">
+                    <img 
+                      src="/GettyImages-1478455547.jpeg" 
+                      alt="Adult child helping elderly parent" 
+                      className="w-full h-full object-cover" 
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/70 to-transparent flex items-end p-6">
+                      <p className="text-white font-medium text-sm md:text-base font-inter">
+                        Finding moments of joy in everyday care
+                      </p>
+                    </div>
+                  </div>
+                </MotionWrapper>
+              </div>
+            </div>
+            
+            {/* Subtle divider with heart icon */}
+            <div className="mt-16 flex justify-center items-center">
+              <div className="h-px w-16 bg-gray-200"></div>
+              <div className="mx-4 text-[#00796B] opacity-80">
+                <Heart className="h-6 w-6" />
+              </div>
+              <div className="h-px w-16 bg-gray-200"></div>
+            </div>
           </div>
         </section>
 
@@ -506,77 +572,96 @@ const Welcome = () => {
             </MotionWrapper>
 
             <div className="max-w-5xl mx-auto">
-              {/* Step 1 */}
-              <MotionWrapper variant="fade" delay={0.1}>
-                <div className="flex flex-col md:flex-row items-center mb-16 gap-8">
-                  <div className="md:w-1/2 order-2 md:order-1">
-                    <div className="rounded-full bg-[#00796B] text-white w-8 h-8 flex items-center justify-center font-bold mb-4">1</div>
-                    <h3 className="text-xl md:text-2xl font-bold font-montserrat text-gray-800 mb-3">
-                      Sign up and set up your loved one's care
-                    </h3>
-                    <p className="text-gray-600 font-opensans">
-                      Create your account in minutes. Add details about the person you're caring for, including their needs, preferences, and any special instructions.
-                    </p>
-                  </div>
-                  <div className="md:w-1/2 order-1 md:order-2">
-                    <div className="bg-white p-4 rounded-xl shadow-md">
-                      <img 
-                        src="https://images.unsplash.com/photo-1554224155-1696413565d3?ixlib=rb-1.2.1&auto=format&fit=crop&w=800&q=80" 
-                        alt="Signup process interface" 
-                        className="rounded-lg w-full h-48 object-cover"
-                      />
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-12">
+                {/* Steps on the left */}
+                <div className="grid grid-cols-1 gap-8">
+                  {/* Step 1 */}
+                  <MotionWrapper variant="slide" direction="left" delay={0.1}>
+                    <div className="flex items-start">
+                      <div className="w-12 h-12 bg-[#E0F2F1] rounded-full flex items-center justify-center mr-4 flex-shrink-0">
+                        <span className="text-[#00796B] text-xl font-bold">1</span>
+                      </div>
+                      <div>
+                        <h3 className="text-xl font-semibold text-gray-800 mb-2 font-montserrat">
+                          Create your care team
+                        </h3>
+                        <p className="text-gray-600 font-opensans">
+                          Sign up for a free account and invite family members to join your care circle, ensuring everyone stays informed.
+                        </p>
+                      </div>
                     </div>
-                  </div>
-                </div>
-              </MotionWrapper>
-
-              {/* Step 2 */}
-              <MotionWrapper variant="fade" delay={0.2}>
-                <div className="flex flex-col md:flex-row items-center mb-16 gap-8">
-                  <div className="md:w-1/2">
-                    <div className="bg-white p-4 rounded-xl shadow-md">
-                      <img 
-                        src="https://images.unsplash.com/photo-1517842645767-c639042777db?ixlib=rb-1.2.1&auto=format&fit=crop&w=800&q=80" 
-                        alt="Tasks and appointments interface" 
-                        className="rounded-lg w-full h-48 object-cover"
-                      />
+                  </MotionWrapper>
+                  
+                  {/* Step 2 */}
+                  <MotionWrapper variant="slide" direction="left" delay={0.2}>
+                    <div className="flex items-start">
+                      <div className="w-12 h-12 bg-[#E0F2F1] rounded-full flex items-center justify-center mr-4 flex-shrink-0">
+                        <span className="text-[#00796B] text-xl font-bold">2</span>
+                      </div>
+                      <div>
+                        <h3 className="text-xl font-semibold text-gray-800 mb-2 font-montserrat">
+                          Setup your dashboard
+                        </h3>
+                        <p className="text-gray-600 font-opensans">
+                          Add care tasks, appointments, and notes that everyone on your team can access and update in real-time.
+                        </p>
+                      </div>
                     </div>
-                  </div>
-                  <div className="md:w-1/2">
-                    <div className="rounded-full bg-[#00796B] text-white w-8 h-8 flex items-center justify-center font-bold mb-4">2</div>
-                    <h3 className="text-xl md:text-2xl font-bold font-montserrat text-gray-800 mb-3">
-                      Add tasks, appointments, and notes
-                    </h3>
-                    <p className="text-gray-600 font-opensans">
-                      Build your care plan by adding recurring tasks, sync or manually add appointments, and create notes to document important information.
-                    </p>
-                  </div>
-                </div>
-              </MotionWrapper>
-
-              {/* Step 3 */}
-              <MotionWrapper variant="fade" delay={0.3}>
-                <div className="flex flex-col md:flex-row items-center gap-8">
-                  <div className="md:w-1/2 order-2 md:order-1">
-                    <div className="rounded-full bg-[#00796B] text-white w-8 h-8 flex items-center justify-center font-bold mb-4">3</div>
-                    <h3 className="text-xl md:text-2xl font-bold font-montserrat text-gray-800 mb-3">
-                      Invite family members to collaborate
-                    </h3>
-                    <p className="text-gray-600 font-opensans">
-                      Share access with your care team so everyone can view updates, add notes, mark tasks complete, and receive notifications when needed.
-                    </p>
-                  </div>
-                  <div className="md:w-1/2 order-1 md:order-2">
-                    <div className="bg-white p-4 rounded-xl shadow-md">
-                      <img 
-                        src="https://images.unsplash.com/photo-1573497620053-ea5300f94f21?ixlib=rb-1.2.1&auto=format&fit=crop&w=800&q=80" 
-                        alt="Family collaboration interface" 
-                        className="rounded-lg w-full h-48 object-cover"
-                      />
+                  </MotionWrapper>
+                  
+                  {/* Step 3 */}
+                  <MotionWrapper variant="slide" direction="left" delay={0.3}>
+                    <div className="flex items-start">
+                      <div className="w-12 h-12 bg-[#E0F2F1] rounded-full flex items-center justify-center mr-4 flex-shrink-0">
+                        <span className="text-[#00796B] text-xl font-bold">3</span>
+                      </div>
+                      <div>
+                        <h3 className="text-xl font-semibold text-gray-800 mb-2 font-montserrat">
+                          Stay connected & organized
+                        </h3>
+                        <p className="text-gray-600 font-opensans">
+                          Keep track of everything in one place and receive important updates and reminders when you need them most.
+                        </p>
+                      </div>
                     </div>
-                  </div>
+                  </MotionWrapper>
+                  
+                  <MotionWrapper variant="fade" delay={0.4}>
+                    <Link href="/signup">
+                      <Button 
+                        size="lg" 
+                        className="bg-[#00796B] hover:bg-[#00695C] text-white group mt-4"
+                      >
+                        Get Started Free
+                        <ArrowRight className="ml-2 h-4 w-4 group-hover:translate-x-1 transition-transform" />
+                      </Button>
+                    </Link>
+                  </MotionWrapper>
                 </div>
-              </MotionWrapper>
+                
+                {/* Image carousel on the right */}
+                <MotionWrapper variant="slide" direction="right" delay={0.3} className="h-[450px]">
+                  <div className="h-full">
+                    <ImageCarousel 
+                      images={[
+                        {
+                          src: "/GettyImages-641818592.jpeg",
+                          alt: "Multigenerational family spending time together"
+                        },
+                        {
+                          src: "/GettyImages-1073796694.jpeg",
+                          alt: "Caregiver helping senior family member"
+                        },
+                        {
+                          src: "/GettyImages-1478455547.jpeg",
+                          alt: "Adult child helping elderly parent"
+                        }
+                      ]}
+                      className="h-full"
+                    />
+                  </div>
+                </MotionWrapper>
+              </div>
             </div>
           </div>
         </section>
