@@ -26,7 +26,7 @@ const ActiveNavigation = () => {
   const [location] = useLocation();
   
   return (
-    <Navbar activePath={location} />
+    <Navbar activePath={location || "/"} />
   );
 };
 
@@ -36,7 +36,9 @@ function AppRouter() {
       <Switch>
         {/* Main site pages */}
         <Route path="/" component={() => (
-          <Welcome />
+          <>
+            <Welcome />
+          </>
         )} />
         <Route path="/home" component={() => (
           <>
