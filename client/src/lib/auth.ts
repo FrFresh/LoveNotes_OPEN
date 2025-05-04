@@ -67,15 +67,40 @@ export const loginUser = async (email: string, password: string) => {
     
     const userCredential = await signInWithEmailAndPassword(auth, email, password);
     
+    // Check if the login was successful and user is available
+    if (!userCredential || !userCredential.user) {
+      throw new Error("Login failed - user data not available");
+    }
+    
     // No additional Firestore operations needed on login since we'll
     // fetch user profile data as needed in the application
     
     return userCredential.user;
-  } catch (error) {
+  } catch (error: any) {
     console.error("Login error:", error);
-    throw error;
+    // Format the error message to be more user-friendly
+    const errorMessage = getAuthErrorMessage(error.code || error.message);
+    throw new Error(errorMessage);
   }
 };
+
+// Helper function to get user-friendly auth error messages
+function getAuthErrorMessage(errorCode: string): string {
+  switch (errorCode) {
+    case 'auth/user-not-found':
+      return 'No account found with this email. Please check your email or sign up.';
+    case 'auth/wrong-password':
+      return 'Incorrect password. Please try again or reset your password.';
+    case 'auth/invalid-email':
+      return 'The email address is not valid.';
+    case 'auth/user-disabled':
+      return 'This account has been disabled. Please contact support.';
+    case 'auth/too-many-requests':
+      return 'Too many unsuccessful login attempts. Please try again later.';
+    default:
+      return 'Login failed. Please check your credentials and try again.';
+  }
+}
 
 export const logoutUser = async () => {
   try {

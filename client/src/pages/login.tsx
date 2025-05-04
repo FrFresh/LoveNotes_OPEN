@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Link, useLocation } from "wouter";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -17,6 +17,7 @@ import { Input } from "@/components/ui/input";
 import { Checkbox } from "@/components/ui/checkbox";
 import { useToast } from "@/hooks/use-toast";
 import { loginUser } from "@/lib/auth";
+import { useAuth } from "@/context/AuthContext";
 
 const formSchema = z.object({
   email: z.string().email("Please enter a valid email address"),
@@ -27,9 +28,21 @@ const formSchema = z.object({
 type FormValues = z.infer<typeof formSchema>;
 
 const Login = () => {
-  const [, navigate] = useLocation();
+  const [location, navigate] = useLocation();
   const { toast } = useToast();
   const [isLoading, setIsLoading] = useState(false);
+  const { currentUser, loading, isAuthenticated, autoRedirectToDashboard } = useAuth();
+  
+  // Auto-redirect to dashboard if already logged in
+  useEffect(() => {
+    if (isAuthenticated && !loading) {
+      toast({
+        title: "Already logged in",
+        description: "You are already logged in. Redirecting to dashboard.",
+      });
+      autoRedirectToDashboard(location);
+    }
+  }, [isAuthenticated, loading, location, autoRedirectToDashboard, toast]);
 
   const form = useForm<FormValues>({
     resolver: zodResolver(formSchema),
@@ -43,18 +56,36 @@ const Login = () => {
   const onSubmit = async (data: FormValues) => {
     setIsLoading(true);
     try {
-      await loginUser(data.email, data.password);
-      toast({
-        title: "Success!",
-        description: "You have successfully logged in.",
-      });
-      navigate("/dashboard");
+      // Try to authenticate with Firebase
+      const user = await loginUser(data.email, data.password);
+      
+      // If we get here, authentication was successful
+      if (user) {
+        // Show success toast
+        toast({
+          title: "Welcome back!",
+          description: `You've successfully logged in${user.displayName ? ', ' + user.displayName : ''}.`,
+        });
+        
+        // Redirect to dashboard with a slight delay to allow the toast to be seen
+        setTimeout(() => {
+          navigate("/dashboard");
+        }, 500);
+      } else {
+        // This should not happen based on our loginUser implementation, but just in case
+        throw new Error("Authentication succeeded but no user data was returned");
+      }
     } catch (error: any) {
+      // Handle login failure with a user-friendly error message
+      console.error("Login error:", error);
       toast({
         title: "Login failed",
         description: error.message || "Please check your credentials and try again.",
         variant: "destructive",
       });
+      
+      // Focus on the email field for a better UX
+      form.setFocus("email");
     } finally {
       setIsLoading(false);
     }
