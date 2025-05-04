@@ -136,6 +136,29 @@ const Welcome = () => {
           </div>
         </section>
 
+        {/* Why It Matters Section */}
+        <section className="py-20 md:py-24 bg-[#F7F8FA]">
+          <div className="container mx-auto px-6 md:px-8">
+            <MotionWrapper variant="fade" delay={0.1} className="max-w-3xl mx-auto text-center">
+              <h2 className="text-2xl md:text-3xl lg:text-4xl font-semibold mb-6 text-gray-800 font-lato">
+                Because caregiving shouldn't feel like a solo mission.
+              </h2>
+              <p className="text-lg md:text-xl text-gray-600 leading-relaxed font-inter">
+                Whether you're helping a parent recover, managing medications, or juggling appointments across systems — it's a lot. WithLove brings everything into one place, so your focus can stay where it matters most: on the people you love.
+              </p>
+              
+              {/* Subtle divider with heart icon */}
+              <div className="mt-16 flex justify-center items-center">
+                <div className="h-px w-16 bg-gray-200"></div>
+                <div className="mx-4 text-[#00796B] opacity-80">
+                  <Heart className="h-6 w-6" />
+                </div>
+                <div className="h-px w-16 bg-gray-200"></div>
+              </div>
+            </MotionWrapper>
+          </div>
+        </section>
+
         {/* Features Section */}
         <section id="features" className="py-16 md:py-24 bg-white">
           <div className="container mx-auto px-4">
