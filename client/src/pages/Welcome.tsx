@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Link } from 'wouter';
 import { motion } from 'framer-motion';
 import { Button } from '@/components/ui/button';
@@ -13,7 +13,8 @@ import {
   RefreshCw,
   UserPlus,
   Lightbulb,
-  ChevronDown
+  ChevronDown,
+  X as XIcon
 } from 'lucide-react';
 import MotionWrapper, { MotionItem } from '@/components/ui/motion-wrapper';
 
@@ -26,61 +27,179 @@ const Welcome = () => {
       element.scrollIntoView({ behavior: 'smooth' });
     }
   };
+  
+  // State to handle navigation background opacity on scroll
+  const [scrolled, setScrolled] = useState(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  
+  // Effect to handle scroll events
+  useEffect(() => {
+    const handleScroll = () => {
+      const offset = window.scrollY;
+      if (offset > 80) {
+        setScrolled(true);
+      } else {
+        setScrolled(false);
+      }
+    };
+    
+    window.addEventListener('scroll', handleScroll);
+    
+    return () => {
+      window.removeEventListener('scroll', handleScroll);
+    };
+  }, []);
 
   return (
     <div className="min-h-screen flex flex-col bg-[#FAFAFA]">
       {/* Sticky Header with Navigation */}
-      <header className="sticky top-0 bg-white/95 backdrop-blur-sm shadow-sm z-50 px-4 py-4">
-        <div className="container mx-auto flex flex-col md:flex-row justify-between items-center">
+      <header className={`fixed top-0 w-full z-50 transition-all duration-300 ${
+        scrolled ? 'bg-white/95 backdrop-blur-sm shadow-sm py-3' : 'bg-transparent py-4 md:py-6'
+      }`}>
+        <div className="container mx-auto px-4 flex justify-between items-center">
           <Link href="/">
             <div className="flex items-center cursor-pointer">
               <Heart className="text-[#00796B] h-6 w-6 mr-2" />
-              <span className="text-xl font-montserrat font-bold text-gray-800">WithLove</span>
+              <span className={`text-xl font-montserrat font-bold ${scrolled ? 'text-gray-800' : 'text-white'}`}>
+                WithLove
+              </span>
             </div>
           </Link>
           
-          {/* Navigation Links */}
-          <nav className="flex mt-4 md:mt-0 space-x-6 text-sm">
+          {/* Desktop Navigation Links */}
+          <nav className="hidden md:flex items-center space-x-8">
+            <button 
+              onClick={() => scrollToSection('about')}
+              className={`font-inter text-sm font-medium hover:text-[#00796B] transition-colors ${
+                scrolled ? 'text-gray-700' : 'text-white'
+              }`}
+            >
+              About
+            </button>
             <button 
               onClick={() => scrollToSection('features')}
-              className="text-gray-600 hover:text-[#00796B] font-medium transition-colors"
+              className={`font-inter text-sm font-medium hover:text-[#00796B] transition-colors ${
+                scrolled ? 'text-gray-700' : 'text-white'
+              }`}
             >
               Features
             </button>
             <button 
               onClick={() => scrollToSection('how-it-works')}
-              className="text-gray-600 hover:text-[#00796B] font-medium transition-colors"
+              className={`font-inter text-sm font-medium hover:text-[#00796B] transition-colors ${
+                scrolled ? 'text-gray-700' : 'text-white'
+              }`}
             >
               How It Works
             </button>
             <button 
-              onClick={() => scrollToSection('about')}
-              className="text-gray-600 hover:text-[#00796B] font-medium transition-colors"
-            >
-              About
-            </button>
-            <button 
               onClick={() => scrollToSection('dashboard')}
-              className="text-gray-600 hover:text-[#00796B] font-medium transition-colors"
+              className={`font-inter text-sm font-medium hover:text-[#00796B] transition-colors ${
+                scrolled ? 'text-gray-700' : 'text-white'
+              }`}
             >
-              Dashboard
+              Dashboard Preview
             </button>
+            <div className="flex items-center space-x-4 ml-4">
+              <Link href="/login">
+                <span className={`font-inter text-sm font-medium hover:text-[#00695C] transition-colors ${
+                  scrolled ? 'text-[#00796B]' : 'text-white'
+                }`}>
+                  Log In
+                </span>
+              </Link>
+              <Link href="/signup">
+                <Button 
+                  size="sm" 
+                  className={`rounded-md shadow-sm hover:shadow ${
+                    scrolled 
+                      ? 'bg-[#00796B] hover:bg-[#00695C] text-white' 
+                      : 'bg-white text-[#00796B] hover:bg-gray-100'
+                  }`}
+                >
+                  Create Account
+                </Button>
+              </Link>
+            </div>
           </nav>
           
-          {/* Auth Buttons */}
-          <div className="flex items-center space-x-4 mt-4 md:mt-0">
-            <Link href="/login">
-              <span className="text-[#00796B] hover:text-[#00695C] font-medium cursor-pointer">
-                Log In
-              </span>
-            </Link>
-            <Link href="/signup">
-              <Button size="sm" className="bg-[#00796B] hover:bg-[#00695C] text-white">
-                Create Account
-              </Button>
-            </Link>
-          </div>
+          {/* Mobile Menu Toggle */}
+          <button 
+            className="md:hidden flex items-center" 
+            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+            aria-label="Toggle menu"
+          >
+            {mobileMenuOpen ? (
+              <XIcon className={`h-6 w-6 ${scrolled ? 'text-gray-800' : 'text-white'}`} />
+            ) : (
+              <svg 
+                className={`h-6 w-6 ${scrolled ? 'text-gray-800' : 'text-white'}`} 
+                fill="none" 
+                stroke="currentColor" 
+                viewBox="0 0 24 24" 
+                xmlns="http://www.w3.org/2000/svg"
+              >
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
+              </svg>
+            )}
+          </button>
         </div>
+        
+        {/* Mobile Menu Dropdown */}
+        {mobileMenuOpen && (
+          <div className="md:hidden bg-white shadow-md px-4 py-6 absolute w-full">
+            <div className="flex flex-col space-y-4">
+              <button 
+                onClick={() => {
+                  scrollToSection('about');
+                  setMobileMenuOpen(false);
+                }}
+                className="text-gray-700 hover:text-[#00796B] font-medium transition-colors font-inter text-sm py-2"
+              >
+                About
+              </button>
+              <button 
+                onClick={() => {
+                  scrollToSection('features');
+                  setMobileMenuOpen(false);
+                }}
+                className="text-gray-700 hover:text-[#00796B] font-medium transition-colors font-inter text-sm py-2"
+              >
+                Features
+              </button>
+              <button 
+                onClick={() => {
+                  scrollToSection('how-it-works');
+                  setMobileMenuOpen(false);
+                }}
+                className="text-gray-700 hover:text-[#00796B] font-medium transition-colors font-inter text-sm py-2"
+              >
+                How It Works
+              </button>
+              <button 
+                onClick={() => {
+                  scrollToSection('dashboard');
+                  setMobileMenuOpen(false);
+                }}
+                className="text-gray-700 hover:text-[#00796B] font-medium transition-colors font-inter text-sm py-2"
+              >
+                Dashboard Preview
+              </button>
+              <div className="flex flex-col space-y-3 pt-3 border-t border-gray-100">
+                <Link href="/login">
+                  <span className="text-[#00796B] hover:text-[#00695C] font-medium font-inter text-sm py-2">
+                    Log In
+                  </span>
+                </Link>
+                <Link href="/signup">
+                  <Button size="sm" className="bg-[#00796B] hover:bg-[#00695C] text-white w-full justify-center rounded-md">
+                    Create Account
+                  </Button>
+                </Link>
+              </div>
+            </div>
+          </div>
+        )}
       </header>
 
       <main className="flex-1">
