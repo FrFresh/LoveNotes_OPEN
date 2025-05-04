@@ -333,11 +333,20 @@ const Dashboard = () => {
                         }
                       }}
                       onDelete={(id) => {
+                        // Find the task title for a better toast message
+                        const taskToDelete = tasks.find(t => t.id === id);
+                        const taskTitle = taskToDelete?.title || "Care task";
+                        
+                        // Start the delete process which handles the animation
                         deleteTask(id);
-                        toast({
-                          title: "Task deleted",
-                          description: "Care task has been removed",
-                        });
+                        
+                        // Show toast after a short delay to match animation timing
+                        setTimeout(() => {
+                          toast({
+                            title: "Task deleted",
+                            description: `"${taskTitle}" has been removed`,
+                          });
+                        }, 300);
                       }}
                       onArchive={(id) => {
                         archiveTask(id);
