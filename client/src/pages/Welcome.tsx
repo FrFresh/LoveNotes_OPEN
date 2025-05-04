@@ -644,6 +644,46 @@ const Welcome = () => {
           </div>
         </section>
 
+        {/* About WithLove Section */}
+        <section id="about" className="py-16 md:py-24 bg-[#FFF8F5]">
+          <div className="container mx-auto px-4">
+            <div className="max-w-6xl mx-auto">
+              <div className="flex flex-col md:flex-row items-center gap-10 md:gap-16">
+                {/* Image - Bottom on mobile, left on desktop */}
+                <div className="w-full md:w-1/2 order-2 md:order-1 mt-8 md:mt-0">
+                  <MotionWrapper variant="slide" direction="right">
+                    <div className="rounded-2xl overflow-hidden shadow-lg">
+                      <img 
+                        src="/GettyImages-1390975112-e1712176512942.webp" 
+                        alt="Caregiver helping elderly woman" 
+                        className="w-full h-auto object-cover transform hover:scale-105 transition-transform duration-500" 
+                      />
+                    </div>
+                  </MotionWrapper>
+                </div>
+                
+                {/* Text content - Top on mobile, right on desktop */}
+                <div className="w-full md:w-1/2 order-1 md:order-2">
+                  <MotionWrapper variant="fade" delay={0.1}>
+                    <h2 className="text-3xl md:text-4xl font-bold text-gray-800 font-montserrat mb-6">
+                      Why We Built WithLove
+                    </h2>
+                    <p className="text-gray-700 text-lg leading-relaxed font-inter mb-8">
+                      WithLove was born from personal experience. Caring for a loved one is emotional, overwhelming, and often lonely. We built this platform to help families coordinate care, stay organized, and feel supported—because love is in the details.
+                    </p>
+                    <div className="flex items-center">
+                      <Heart className="text-[#FF6F61] h-6 w-6 mr-3" />
+                      <span className="text-[#00796B] font-medium font-inter">
+                        Built with love, by caregivers.
+                      </span>
+                    </div>
+                  </MotionWrapper>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
         {/* Dashboard Preview Section */}
         <section id="dashboard" className="py-16 md:py-24 bg-white">
           <div className="container mx-auto px-4">
