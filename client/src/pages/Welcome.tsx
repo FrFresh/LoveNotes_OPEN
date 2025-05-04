@@ -264,6 +264,115 @@ const Welcome = () => {
             </div>
           </div>
         </section>
+        
+        {/* What Families Are Saying Section */}
+        <section className="py-16 md:py-24 bg-[#FFFDF9]">
+          <div className="container mx-auto px-4">
+            <MotionWrapper variant="fade" className="mb-16 text-center">
+              <h2 className="text-2xl md:text-3xl font-bold text-gray-800 font-montserrat mb-4">
+                What Families Are Saying
+              </h2>
+              <p className="text-gray-600 font-opensans max-w-2xl mx-auto">
+                Real stories from caregivers who use WithLove every day.
+              </p>
+            </MotionWrapper>
+            
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-8 max-w-5xl mx-auto">
+              {/* Testimonial 1 */}
+              <MotionWrapper variant="slide" direction="up" delay={0.1}>
+                <div className="bg-white rounded-xl p-6 shadow hover:shadow-md transition-all duration-300 h-full flex flex-col">
+                  <div className="mb-4 flex items-center">
+                    <div className="w-12 h-12 rounded-full overflow-hidden bg-[#E0F2F1] flex items-center justify-center mr-4 flex-shrink-0">
+                      <span className="text-[#00796B] font-semibold">LM</span>
+                    </div>
+                    <div>
+                      <h3 className="font-semibold text-gray-800">Lisa M.</h3>
+                      <p className="text-sm text-gray-500">Daughter & Caregiver</p>
+                    </div>
+                  </div>
+                  <blockquote className="text-gray-600 italic font-serif flex-grow">
+                    "WithLove helped our family stay organized when my mom came home from surgery. We could focus on her, not the paperwork."
+                  </blockquote>
+                  <div className="mt-4 flex">
+                    {[1, 2, 3, 4, 5].map((star) => (
+                      <svg 
+                        key={star} 
+                        className="h-4 w-4 text-yellow-500 mr-1" 
+                        xmlns="http://www.w3.org/2000/svg" 
+                        viewBox="0 0 24 24" 
+                        fill="currentColor"
+                      >
+                        <path fillRule="evenodd" d="M10.788 3.21c.448-1.077 1.976-1.077 2.424 0l2.082 5.007 5.404.433c1.164.093 1.636 1.545.749 2.305l-4.117 3.527 1.257 5.273c.271 1.136-.964 2.033-1.96 1.425L12 18.354 7.373 21.18c-.996.608-2.231-.29-1.96-1.425l1.257-5.273-4.117-3.527c-.887-.76-.415-2.212.749-2.305l5.404-.433 2.082-5.006z" clipRule="evenodd" />
+                      </svg>
+                    ))}
+                  </div>
+                </div>
+              </MotionWrapper>
+              
+              {/* Testimonial 2 */}
+              <MotionWrapper variant="slide" direction="up" delay={0.2}>
+                <div className="bg-white rounded-xl p-6 shadow hover:shadow-md transition-all duration-300 h-full flex flex-col">
+                  <div className="mb-4 flex items-center">
+                    <div className="w-12 h-12 rounded-full overflow-hidden bg-blue-50 flex items-center justify-center mr-4 flex-shrink-0">
+                      <span className="text-blue-600 font-semibold">AW</span>
+                    </div>
+                    <div>
+                      <h3 className="font-semibold text-gray-800">Andre W.</h3>
+                      <p className="text-sm text-gray-500">Primary Care Partner</p>
+                    </div>
+                  </div>
+                  <blockquote className="text-gray-600 italic font-serif flex-grow">
+                    "It's like a shared to-do list, calendar, and support group — all in one place. My sister and I can coordinate dad's care even though we live in different cities."
+                  </blockquote>
+                  <div className="mt-4 flex">
+                    {[1, 2, 3, 4, 5].map((star) => (
+                      <svg 
+                        key={star} 
+                        className="h-4 w-4 text-yellow-500 mr-1" 
+                        xmlns="http://www.w3.org/2000/svg" 
+                        viewBox="0 0 24 24" 
+                        fill="currentColor"
+                      >
+                        <path fillRule="evenodd" d="M10.788 3.21c.448-1.077 1.976-1.077 2.424 0l2.082 5.007 5.404.433c1.164.093 1.636 1.545.749 2.305l-4.117 3.527 1.257 5.273c.271 1.136-.964 2.033-1.96 1.425L12 18.354 7.373 21.18c-.996.608-2.231-.29-1.96-1.425l1.257-5.273-4.117-3.527c-.887-.76-.415-2.212.749-2.305l5.404-.433 2.082-5.006z" clipRule="evenodd" />
+                      </svg>
+                    ))}
+                  </div>
+                </div>
+              </MotionWrapper>
+              
+              {/* Testimonial 3 */}
+              <MotionWrapper variant="slide" direction="up" delay={0.3}>
+                <div className="bg-white rounded-xl p-6 shadow hover:shadow-md transition-all duration-300 h-full flex flex-col">
+                  <div className="mb-4 flex items-center">
+                    <div className="w-12 h-12 rounded-full overflow-hidden bg-purple-50 flex items-center justify-center mr-4 flex-shrink-0">
+                      <span className="text-purple-600 font-semibold">JR</span>
+                    </div>
+                    <div>
+                      <h3 className="font-semibold text-gray-800">Jen R.</h3>
+                      <p className="text-sm text-gray-500">Sibling Caregiver</p>
+                    </div>
+                  </div>
+                  <blockquote className="text-gray-600 italic font-serif flex-grow">
+                    "This took so much off my plate. I could finally rest without forgetting something important. The app keeps track of everything so I don't have to."
+                  </blockquote>
+                  <div className="mt-4 flex">
+                    {[1, 2, 3, 4, 5].map((star) => (
+                      <svg 
+                        key={star} 
+                        className="h-4 w-4 text-yellow-500 mr-1" 
+                        xmlns="http://www.w3.org/2000/svg" 
+                        viewBox="0 0 24 24" 
+                        fill="currentColor"
+                      >
+                        <path fillRule="evenodd" d="M10.788 3.21c.448-1.077 1.976-1.077 2.424 0l2.082 5.007 5.404.433c1.164.093 1.636 1.545.749 2.305l-4.117 3.527 1.257 5.273c.271 1.136-.964 2.033-1.96 1.425L12 18.354 7.373 21.18c-.996.608-2.231-.29-1.96-1.425l1.257-5.273-4.117-3.527c-.887-.76-.415-2.212.749-2.305l5.404-.433 2.082-5.006z" clipRule="evenodd" />
+                      </svg>
+                    ))}
+                  </div>
+                </div>
+              </MotionWrapper>
+            </div>
+          </div>
+        </section>
 
         {/* How It Works Section */}
         <section id="how-it-works" className="py-16 md:py-24 bg-[#FAFAFA]">
