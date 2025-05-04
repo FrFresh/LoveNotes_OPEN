@@ -62,16 +62,26 @@ const CareTaskListDev: React.FC<CareTaskListDevProps> = ({
     // Find the task to get its title for the toast
     const taskToDelete = careTasks.find(task => task.id === taskId);
     
-    setCareTasks(prevTasks => prevTasks.filter(task => task.id !== taskId));
+    // First mark the task as being deleted so AnimatePresence can handle the exit animation
+    setCareTasks(prevTasks => prevTasks.map(task => 
+      task.id === taskId 
+        ? { ...task, isBeingDeleted: true } 
+        : task
+    ));
     
-    // Show deletion toast
-    if (taskToDelete) {
-      toast({
-        title: "Task deleted",
-        description: taskToDelete.title,
-        variant: "destructive",
-      });
-    }
+    // Then actually remove it from state after animation completes
+    setTimeout(() => {
+      setCareTasks(prevTasks => prevTasks.filter(task => task.id !== taskId));
+      
+      // Show deletion toast
+      if (taskToDelete) {
+        toast({
+          title: "Task deleted",
+          description: taskToDelete.title,
+          variant: "destructive",
+        });
+      }
+    }, 500); // This should match the exit animation duration
   };
   
   if (loading) {
@@ -101,12 +111,21 @@ const CareTaskListDev: React.FC<CareTaskListDevProps> = ({
     >
       <AnimatePresence mode="popLayout">
         {tasksWithUid.map(task => (
-          <CareTaskItem
+          <motion.div
             key={task.id}
-            task={task}
-            onComplete={handleToggleTask}
-            onDelete={handleDeleteTask}
-          />
+            initial={{ opacity: 0, scale: 0.95, y: 10 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            exit={{ opacity: 0, scale: 0.9, y: -10 }}
+            transition={{ duration: 0.3, ease: "easeInOut" }}
+            layout
+            className="mb-3"
+          >
+            <CareTaskItem
+              task={task}
+              onComplete={handleToggleTask}
+              onDelete={handleDeleteTask}
+            />
+          </motion.div>
         ))}
       </AnimatePresence>
     </motion.div>

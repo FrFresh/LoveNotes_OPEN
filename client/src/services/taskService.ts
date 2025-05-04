@@ -376,30 +376,47 @@ export const useTasks = () => {
     }
 
     try {
-      // Update UI immediately for better user experience
-      setTasks(prevTasks => prevTasks.filter(task => task.id !== taskId));
+      // First mark the task as being deleted so AnimatePresence can handle the exit animation
+      setTasks(prevTasks => prevTasks.map(task => 
+        task.id === taskId 
+          ? { ...task, isBeingDeleted: true } 
+          : task
+      ));
       
-      // Then delete from backend
-      const success = await deleteCareTask(taskId);
-      
-      // Also try to delete from PostgreSQL if possible
-      try {
-        // Find the database user ID for the current Firebase user
-        const userResponse = await fetch(`/api/users/uid/${currentUser.uid}`);
-        if (userResponse.ok) {
-          const user = await userResponse.json();
-          
-          // Delete from database
-          await fetch(`/api/tasks/${taskId}`, {
-            method: 'DELETE'
-          });
+      // Wait for animation to complete before actually removing from state
+      setTimeout(async () => {
+        // Update UI by removing the task completely
+        setTasks(prevTasks => prevTasks.filter(task => task.id !== taskId));
+        
+        // Then delete from backend
+        const success = await deleteCareTask(taskId);
+        
+        // Also try to delete from PostgreSQL if possible
+        try {
+          // Find the database user ID for the current Firebase user
+          const userResponse = await fetch(`/api/users/uid/${currentUser.uid}`);
+          if (userResponse.ok) {
+            const user = await userResponse.json();
+            
+            // Delete from database
+            await fetch(`/api/tasks/${taskId}`, {
+              method: 'DELETE'
+            });
+          }
+        } catch (dbError) {
+          console.error('Error deleting task from database:', dbError);
+          // Continue even if database delete fails - we already removed from Firebase
         }
-      } catch (dbError) {
-        console.error('Error deleting task from database:', dbError);
-        // Continue even if database delete fails - we already removed from Firebase
-      }
+        
+        if (!success) {
+          console.error('Error deleting task from Firebase');
+          // Reload tasks in case of error to restore the correct state
+          const tasksData = await fetchTasks();
+          setTasks(tasksData);
+        }
+      }, 500); // This duration should match the exit animation duration
       
-      return success;
+      return true; // Return true immediately for UI responsiveness
     } catch (error) {
       console.error('Error deleting task:', error);
       setError('Failed to delete task. Please try again.');
