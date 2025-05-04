@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Link } from 'wouter';
+import { Link, useLocation } from 'wouter';
 import { motion } from 'framer-motion';
 import { Button } from '@/components/ui/button';
 import { 
@@ -18,8 +18,12 @@ import {
 } from 'lucide-react';
 import MotionWrapper, { MotionItem } from '@/components/ui/motion-wrapper';
 import ImageCarousel from '@/components/ImageCarousel';
+import { useAuth } from '@/context/AuthContext';
+import { toast } from '@/hooks/use-toast';
 
 const Welcome = () => {
+  const { currentUser } = useAuth();
+  const [, setLocation] = useLocation();
 
   // Function to handle smooth scrolling
   const scrollToSection = (id: string) => {
@@ -28,10 +32,26 @@ const Welcome = () => {
       element.scrollIntoView({ behavior: 'smooth' });
     }
   };
-  
+
   // State to handle navigation background opacity on scroll
   const [scrolled, setScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  
+  // Function to handle dashboard navigation
+  const handleDashboardClick = () => {
+    if (currentUser) {
+      // If user is logged in, navigate to dashboard
+      setLocation('/dashboard');
+    } else {
+      // If user is not logged in, show toast and navigate to login
+      toast({
+        title: "Authentication Required",
+        description: "Please log in to access your dashboard.",
+        variant: "default",
+      });
+      setLocation('/login');
+    }
+  };
   
   // Effect to handle scroll events
   useEffect(() => {
@@ -94,12 +114,12 @@ const Welcome = () => {
               How It Works
             </button>
             <button 
-              onClick={() => scrollToSection('dashboard')}
+              onClick={handleDashboardClick}
               className={`font-inter text-sm font-medium hover:text-[#00796B] transition-colors ${
                 scrolled ? 'text-gray-700' : 'text-white'
               }`}
             >
-              Dashboard Preview
+              Dashboard
             </button>
             <div className="flex items-center space-x-4 ml-4">
               <Link href="/login">
@@ -179,12 +199,12 @@ const Welcome = () => {
               </button>
               <button 
                 onClick={() => {
-                  scrollToSection('dashboard');
+                  handleDashboardClick();
                   setMobileMenuOpen(false);
                 }}
                 className="text-gray-700 hover:text-[#00796B] font-medium transition-colors font-inter text-sm py-2"
               >
-                Dashboard Preview
+                Dashboard
               </button>
               <div className="flex flex-col space-y-3 pt-3 border-t border-gray-100">
                 <Link href="/login">
