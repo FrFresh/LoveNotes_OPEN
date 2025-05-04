@@ -1,4 +1,4 @@
-import { Switch, Route, Router } from "wouter";
+import { Switch, Route, Router, useLocation } from "wouter";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { queryClient } from "./lib/queryClient";
 import { Toaster } from "@/components/ui/toaster";
@@ -16,24 +16,70 @@ import Dashboard from "@/pages/dashboard-updated";
 import NewAppointment from "@/pages/appointments/new";
 import NotFound from "@/pages/not-found";
 import DashboardDev from "@/pages/dashboard-dev";
+import Features from "@/pages/features";
+import HowItWorks from "@/pages/how-it-works";
+import About from "@/pages/about";
+import Testimonials from "@/pages/testimonials";
+
+// This component is used to highlight active links in the navbar
+const ActiveNavigation = () => {
+  const [location] = useLocation();
+  
+  return (
+    <Navbar activePath={location} />
+  );
+};
 
 function AppRouter() {
   return (
     <Router>
       <Switch>
+        {/* Main site pages */}
         <Route path="/" component={() => (
           <Welcome />
         )} />
         <Route path="/home" component={() => (
           <>
-            <Navbar />
+            <ActiveNavigation />
             <Home />
             <Footer />
           </>
         )} />
+
+        {/* Informational pages */}
+        <Route path="/features" component={() => (
+          <>
+            <ActiveNavigation />
+            <Features />
+            <Footer />
+          </>
+        )} />
+        <Route path="/how-it-works" component={() => (
+          <>
+            <ActiveNavigation />
+            <HowItWorks />
+            <Footer />
+          </>
+        )} />
+        <Route path="/about" component={() => (
+          <>
+            <ActiveNavigation />
+            <About />
+            <Footer />
+          </>
+        )} />
+        <Route path="/testimonials" component={() => (
+          <>
+            <ActiveNavigation />
+            <Testimonials />
+            <Footer />
+          </>
+        )} />
+
+        {/* Authentication pages */}
         <Route path="/login" component={() => (
           <>
-            <Navbar />
+            <ActiveNavigation />
             <AuthPage />
             <Footer />
           </>
@@ -46,28 +92,34 @@ function AppRouter() {
             <Onboarding />
           </ProtectedRoute>
         )} />
+
+        {/* Protected dashboard routes */}
         <Route path="/dashboard" component={() => (
           <ProtectedRoute>
-            <Navbar />
+            <ActiveNavigation />
             <Dashboard />
             <Footer />
           </ProtectedRoute>
         )} />
         <Route path="/appointments/new" component={() => (
           <ProtectedRoute>
-            <Navbar />
+            <ActiveNavigation />
             <NewAppointment />
             <Footer />
           </ProtectedRoute>
         )} />
+
+        {/* Development routes */}
         <Route path="/dashboard-dev" component={() => (
           <>
             <DashboardDev />
           </>
         )} />
+
+        {/* 404 Not Found */}
         <Route component={() => (
           <>
-            <Navbar />
+            <ActiveNavigation />
             <NotFound />
             <Footer />
           </>
