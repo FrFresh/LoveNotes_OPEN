@@ -287,12 +287,17 @@ export const useTasks = () => {
     }
 
     try {
-      // First create the task in Firebase
+      console.log("Adding task with data:", taskData);
+      
+      // Create the task with the current user's UID
       const newTask = {
         ...taskData,
         uid: currentUser.uid,
+        createdAt: Timestamp.now(),
+        updatedAt: Timestamp.now()
       };
 
+      // First use the existing helper function (which has error handling)
       const createdTask = await createCareTask(newTask);
       
       // Then also try to save to PostgreSQL if possible
@@ -327,10 +332,14 @@ export const useTasks = () => {
         // Continue even if database save fails - we already have Firebase data
       }
       
-      // Update state with the new task
+      // Update state with the new task 
       if (createdTask) {
+        // Use a direct state update for immediate feedback
         setTasks(prevTasks => [...prevTasks, createdTask]);
+        
+        console.log("Task created successfully:", createdTask);
       }
+      
       return createdTask;
     } catch (error) {
       console.error('Error adding task:', error);

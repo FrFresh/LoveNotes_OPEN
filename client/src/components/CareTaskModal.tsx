@@ -20,7 +20,9 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { useTasks } from '@/services/taskService';
-import { Timestamp } from 'firebase/firestore';
+import { useAuth } from '@/context/AuthContext';
+import { collection, addDoc, Timestamp } from 'firebase/firestore';
+import { db } from '@/lib/firebase';
 import { useToast } from '@/hooks/use-toast';
 
 interface CareTaskModalProps {
@@ -31,6 +33,7 @@ interface CareTaskModalProps {
 const CareTaskModal: React.FC<CareTaskModalProps> = ({ isOpen, onClose }) => {
   const { addTask, refreshTasks } = useTasks();
   const { toast } = useToast();
+  const { currentUser } = useAuth();
   const [isSubmitting, setIsSubmitting] = useState(false);
   
   const [formData, setFormData] = useState({
@@ -69,40 +72,46 @@ const CareTaskModal: React.FC<CareTaskModalProps> = ({ isOpen, onClose }) => {
       
       // Convert date string to Date and then to Timestamp
       const dateObj = new Date(formData.date);
+      const timestamp = Timestamp.fromDate(dateObj);
       
-      const createdTask = await addTask({
+      // Verify user is logged in
+      if (!currentUser) {
+        throw new Error("You must be logged in to create tasks");
+      }
+      
+      // Using direct Firebase method as in your code snippet
+      await addDoc(collection(db, "careTasks"), {
         title: formData.title,
         description: formData.description,
         priority: formData.priority as 'high' | 'medium' | 'low',
-        date: Timestamp.fromDate(dateObj),
-        time: formData.time || undefined,
-        completed: false
+        date: timestamp,
+        time: formData.time || "",
+        completed: false,
+        uid: currentUser.uid,
+        createdAt: Timestamp.now(),
+        updatedAt: Timestamp.now()
       });
       
-      if (createdTask) {
-        // Task created successfully
-        toast({
-          title: "Success",
-          description: "Care task created successfully",
-        });
-        
-        // Update tasks list immediately for UI animation
-        refreshTasks();
-        
-        // Reset form
-        setFormData({
-          title: '',
-          description: '',
-          priority: 'medium',
-          date: new Date().toISOString().split('T')[0],
-          time: ''
-        });
-        
-        // Close modal
-        onClose();
-      } else {
-        throw new Error("Failed to create task");
-      }
+      // Task created successfully
+      toast({
+        title: "Success",
+        description: "Care task created successfully",
+      });
+      
+      // Update tasks list immediately for UI animation
+      refreshTasks();
+      
+      // Reset form
+      setFormData({
+        title: '',
+        description: '',
+        priority: 'medium',
+        date: new Date().toISOString().split('T')[0],
+        time: ''
+      });
+      
+      // Close modal
+      onClose();
     } catch (error) {
       console.error('Error creating task:', error);
       toast({

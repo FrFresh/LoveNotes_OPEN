@@ -65,6 +65,7 @@ export const loginUser = async (email: string, password: string) => {
       throw new Error("Authentication service is not available");
     }
     
+    // Direct approach as in your code snippet
     const userCredential = await signInWithEmailAndPassword(auth, email, password);
     
     // Check if the login was successful and user is available
@@ -72,8 +73,8 @@ export const loginUser = async (email: string, password: string) => {
       throw new Error("Login failed - user data not available");
     }
     
-    // No additional Firestore operations needed on login since we'll
-    // fetch user profile data as needed in the application
+    // Log successful login
+    console.log("User successfully logged in:", userCredential.user.email);
     
     return userCredential.user;
   } catch (error: any) {
