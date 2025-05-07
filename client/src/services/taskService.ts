@@ -27,12 +27,14 @@ export const useTasks = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  // Fetch tasks for the current user
+  // Fetch tasks for the current user - using direct Firebase approach as in your code snippet
   const fetchTasks = async () => {
+    setLoading(true); // Start spinner
+    
     if (!currentUser) {
       // Return placeholder data when not authenticated (for development)
       if (process.env.NODE_ENV === 'development') {
-        return [
+        const devTasks = [
           {
             id: 'task-001',
             uid: 'dev-user',
@@ -89,56 +91,86 @@ export const useTasks = () => {
             createdAt: Timestamp.fromDate(new Date())
           }
         ];
+        setLoading(false);
+        return devTasks;
       }
+      setLoading(false);
       setTasks([]);
       return [];
     }
 
     try {
-      // First try to get tasks from Firebase
-      const firebaseTasks = await getCareTasksByUser(currentUser.uid);
+      // DIRECT FIREBASE APPROACH - Using your code snippet pattern
+      console.log("Fetching tasks for user:", currentUser.uid);
       
-      // Then try to get tasks from PostgreSQL if we have a user ID
-      let postgresTasks: CareTask[] = [];
+      // First get Firebase tasks directly
       try {
-        // Get the database user by Firebase UID
-        const userResponse = await fetch(`/api/users/uid/${currentUser.uid}`);
-        if (userResponse.ok) {
-          const user = await userResponse.json();
-          // Get tasks for this user from PostgreSQL
-          const tasksResponse = await fetch(`/api/users/${user.id}/tasks`);
-          if (tasksResponse.ok) {
-            const dbTasks: DbCareTask[] = await tasksResponse.json();
-            // Convert database tasks to the format expected by the frontend
-            postgresTasks = dbTasks.map(task => ({
-              id: task.id.toString(),
-              uid: currentUser.uid,
-              title: task.title,
-              description: task.description || '',
-              date: Timestamp.fromDate(new Date(task.date)),
-              time: task.time || undefined,
-              completed: task.completed || false,
-              priority: task.priority || 'medium',
-            }));
+        // Create a query to filter by current user
+        const taskQuery = query(
+          collection(db, "careTasks"),
+          where("uid", "==", currentUser.uid),
+          orderBy("date", "asc")
+        );
+        
+        // Execute the query
+        const querySnapshot = await getDocs(taskQuery);
+        const firebaseTasks = querySnapshot.docs.map(doc => ({
+          id: doc.id,
+          ...doc.data()
+        })) as CareTask[];
+        
+        console.log("Fetched Firebase tasks:", firebaseTasks.length);
+        
+        // Then try to get tasks from PostgreSQL if we have a user ID
+        let postgresTasks: CareTask[] = [];
+        try {
+          // Get the database user by Firebase UID
+          const userResponse = await fetch(`/api/users/uid/${currentUser.uid}`);
+          if (userResponse.ok) {
+            const user = await userResponse.json();
+            // Get tasks for this user from PostgreSQL
+            const tasksResponse = await fetch(`/api/users/${user.id}/tasks`);
+            if (tasksResponse.ok) {
+              const dbTasks: DbCareTask[] = await tasksResponse.json();
+              // Convert database tasks to the format expected by the frontend
+              postgresTasks = dbTasks.map(task => ({
+                id: task.id.toString(),
+                uid: currentUser.uid,
+                title: task.title,
+                description: task.description || '',
+                date: Timestamp.fromDate(new Date(task.date)),
+                time: task.time || undefined,
+                completed: task.completed || false,
+                priority: task.priority || 'medium',
+              }));
+              console.log("Fetched PostgreSQL tasks:", postgresTasks.length);
+            }
           }
+        } catch (dbError) {
+          console.error('Error fetching tasks from database:', dbError);
         }
-      } catch (dbError) {
-        console.error('Error fetching tasks from database:', dbError);
+        
+        // Combine tasks from both sources, removing duplicates by title
+        const combinedTasks = [...firebaseTasks];
+        postgresTasks.forEach(pgTask => {
+          if (!combinedTasks.some(fbTask => fbTask.title === pgTask.title)) {
+            combinedTasks.push(pgTask);
+          }
+        });
+        
+        return combinedTasks;
+      } catch (firestoreError) {
+        console.error("Error fetching tasks from Firestore:", firestoreError);
+        // If Firebase fetch fails, try the fallback method
+        const firebaseTasks = await getCareTasksByUser(currentUser.uid);
+        return firebaseTasks;
       }
-      
-      // Combine tasks from both sources, removing duplicates by title
-      const combinedTasks = [...firebaseTasks];
-      postgresTasks.forEach(pgTask => {
-        if (!combinedTasks.some(fbTask => fbTask.title === pgTask.title)) {
-          combinedTasks.push(pgTask);
-        }
-      });
-      
-      return combinedTasks;
     } catch (error) {
       console.error('Error fetching tasks:', error);
       setError('Failed to load tasks. Please try again later.');
       return [];
+    } finally {
+      setLoading(false); // Stop spinner regardless of outcome
     }
   };
 
