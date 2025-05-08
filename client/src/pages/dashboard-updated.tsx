@@ -323,9 +323,11 @@ const Dashboard = () => {
               ) : (
                 <>
                   <div className="space-y-4">
+                    {/* Console logs for debugging loading state */}
+                    {(() => { console.log("Dashboard rendering CareTaskList with loading:", tasksLoading) })()}
                     <CareTaskList 
                       tasks={tasks}
-                      loading={tasksLoading}
+                      loading={tasksLoading} 
                       onComplete={(id) => {
                         const task = tasks.find(t => t.id === id);
                         if (task) {

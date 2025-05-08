@@ -2,6 +2,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import CareTaskItem from "./CareTaskItem";
 import SkeletonTaskCard from "./SkeletonTaskCard";
 import { CareTask } from "@/lib/firestore";
+import { useEffect } from "react";
 
 interface CareTaskListProps {
   tasks: CareTask[];
@@ -12,7 +13,14 @@ interface CareTaskListProps {
 }
 
 const CareTaskList = ({ tasks, onComplete, onDelete, onArchive, loading = false }: CareTaskListProps) => {
+  // Log when loading state changes to debug the spinner issue
+  useEffect(() => {
+    console.log("CareTaskList loading state:", loading);
+  }, [loading]);
+
+  // Show skeleton loading state when loading is true
   if (loading) {
+    console.log("Rendering skeleton cards because loading is true");
     return (
       <div>
         <SkeletonTaskCard />
@@ -22,6 +30,7 @@ const CareTaskList = ({ tasks, onComplete, onDelete, onArchive, loading = false 
     );
   }
   
+  console.log("Rendering actual tasks because loading is false, tasks count:", tasks.length);
   return (
     <AnimatePresence mode="popLayout">
       {tasks.map((task) => (

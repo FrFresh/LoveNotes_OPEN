@@ -13,7 +13,8 @@ import {
   query, 
   where, 
   orderBy, 
-  onSnapshot 
+  onSnapshot,
+  getDocs 
 } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
 import { apiRequest } from '@/lib/queryClient';
@@ -29,6 +30,7 @@ export const useTasks = () => {
 
   // Fetch tasks for the current user - using direct Firebase approach as in your code snippet
   const fetchTasks = async () => {
+    console.log("Starting to fetch tasks - setting loading to true");
     setLoading(true); // Start spinner
     
     if (!currentUser) {
@@ -91,10 +93,12 @@ export const useTasks = () => {
             createdAt: Timestamp.fromDate(new Date())
           }
         ];
-        setLoading(false);
+        console.log("Development mode, returning mock tasks, setting loading to false");
+        setLoading(false); // Stop spinner for dev data
         return devTasks;
       }
-      setLoading(false);
+      console.log("No current user, setting loading to false");
+      setLoading(false); // Stop spinner for no user
       setTasks([]);
       return [];
     }
@@ -158,30 +162,37 @@ export const useTasks = () => {
           }
         });
         
+        console.log("Tasks fetched successfully, setting loading to false");
+        setLoading(false); // Successfully got data, stop spinner
         return combinedTasks;
       } catch (firestoreError) {
         console.error("Error fetching tasks from Firestore:", firestoreError);
         // If Firebase fetch fails, try the fallback method
         const firebaseTasks = await getCareTasksByUser(currentUser.uid);
+        console.log("Used fallback method, setting loading to false");
+        setLoading(false); // Fallback method done, stop spinner
         return firebaseTasks;
       }
     } catch (error) {
       console.error('Error fetching tasks:', error);
       setError('Failed to load tasks. Please try again later.');
+      console.log("Error occurred, setting loading to false");
+      setLoading(false); // Error occurred, stop spinner
       return [];
-    } finally {
-      setLoading(false); // Stop spinner regardless of outcome
     }
   };
 
   // Load tasks on component mount or when user changes
   useEffect(() => {
+    console.log("useEffect triggered - setting loading to true");
     setLoading(true);
     setError(null);
     
     if (!currentUser) {
+      console.log("No current user in useEffect");
       // Return placeholder data when not authenticated (for development)
       if (process.env.NODE_ENV === 'development') {
+        console.log("Development mode in useEffect - setting mock tasks");
         setTasks([
           {
             id: 'task-001',
@@ -242,11 +253,13 @@ export const useTasks = () => {
       } else {
         setTasks([]);
       }
+      console.log("No user - setting loading to false");
       setLoading(false);
       return;
     }
     
     try {
+      console.log("Setting up Firebase real-time listener");
       // Set up real-time listener for Firebase tasks
       const tasksRef = collection(db, 'careTasks');
       const q = query(
@@ -257,11 +270,13 @@ export const useTasks = () => {
       
       // Subscribe to real-time updates
       const unsubscribe = onSnapshot(q, async (snapshot) => {
+        console.log("Firebase snapshot received");
         const firebaseTasks = snapshot.docs.map(doc => ({ ...doc.data(), id: doc.id }) as CareTask);
         
         // Also try to get tasks from PostgreSQL
         let postgresTasks: CareTask[] = [];
         try {
+          console.log("Fetching PostgreSQL tasks");
           // Get the database user by Firebase UID
           const userResponse = await fetch(`/api/users/uid/${currentUser.uid}`);
           if (userResponse.ok) {
@@ -280,6 +295,7 @@ export const useTasks = () => {
                 completed: task.completed || false,
                 priority: task.priority || 'medium',
               }));
+              console.log("PostgreSQL tasks fetched:", postgresTasks.length);
             }
           }
         } catch (dbError) {
@@ -294,19 +310,25 @@ export const useTasks = () => {
           }
         });
         
+        console.log("Setting combined tasks and setting loading to false");
         setTasks(combinedTasks);
         setLoading(false);
       }, (error) => {
         console.error('Error in Firestore listener:', error);
         setError('Failed to load tasks');
+        console.log("Error in listener - setting loading to false");
         setLoading(false);
       });
       
       // Clean up listener on unmount
-      return () => unsubscribe();
+      return () => {
+        console.log("Cleaning up Firebase listener");
+        unsubscribe();
+      };
     } catch (err) {
       console.error('Error setting up task listener:', err);
       setError('Failed to load tasks');
+      console.log("Error in setup - setting loading to false");
       setLoading(false);
     }
   }, [currentUser]);
@@ -554,7 +576,7 @@ export const useTasks = () => {
   return {
     tasks: getAllTasks(),
     todayTasks: getTodayTasks(),
-    loading,
+    loading, // Critical for loading spinner to work properly
     error,
     addTask,
     updateTask,
@@ -564,9 +586,11 @@ export const useTasks = () => {
     deleteTask: removeTask, // Alias for clarity
     setTasks, // Export the setTasks function for direct state updates
     refreshTasks: async () => {
+      console.log("Refreshing tasks - setting loading to true");
       setLoading(true);
       const tasksData = await fetchTasks();
       setTasks(tasksData);
+      console.log("Tasks refreshed - setting loading to false");
       setLoading(false);
     }
   };
