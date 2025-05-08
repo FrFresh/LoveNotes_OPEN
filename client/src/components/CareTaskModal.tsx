@@ -98,8 +98,13 @@ const CareTaskModal: React.FC<CareTaskModalProps> = ({ isOpen, onClose }) => {
         description: "Care task created successfully",
       });
       
-      // Update tasks list immediately for UI animation
-      refreshTasks();
+      try {
+        // Update tasks list immediately for UI animation
+        await refreshTasks();
+      } catch (refreshError) {
+        console.error("Error refreshing tasks after creation:", refreshError);
+        // Continue with modal close even if refresh fails
+      }
       
       // Reset form
       setFormData({

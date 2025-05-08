@@ -30,84 +30,82 @@ export const useTasks = () => {
 
   // Fetch tasks for the current user - using direct Firebase approach as in your code snippet
   const fetchTasks = async () => {
-    console.log("Starting to fetch tasks - setting loading to true");
-    setLoading(true); // Start spinner
-    
-    if (!currentUser) {
-      // Return placeholder data when not authenticated (for development)
-      if (process.env.NODE_ENV === 'development') {
-        const devTasks = [
-          {
-            id: 'task-001',
-            uid: 'dev-user',
-            title: 'Care Task #1',
-            description: 'Perform caregiving task #1 like assisting with walking or medication.',
-            date: Timestamp.fromDate(new Date()),
-            time: '08:00 AM',
-            completed: false,
-            priority: 'low' as const,
-            createdAt: Timestamp.fromDate(new Date())
-          },
-          {
-            id: 'task-002',
-            uid: 'dev-user',
-            title: 'Care Task #2',
-            description: 'Perform caregiving task #2 like assisting with walking or medication.',
-            date: Timestamp.fromDate(new Date()),
-            time: '10:00 AM',
-            completed: false,
-            priority: 'medium' as const,
-            createdAt: Timestamp.fromDate(new Date())
-          },
-          {
-            id: 'task-003',
-            uid: 'dev-user',
-            title: 'Care Task #3',
-            description: 'Perform caregiving task #3 like assisting with walking or medication.',
-            date: Timestamp.fromDate(new Date()),
-            time: '12:00 PM',
-            completed: false,
-            priority: 'high' as const,
-            createdAt: Timestamp.fromDate(new Date())
-          },
-          {
-            id: 'task-004',
-            uid: 'dev-user',
-            title: 'Care Task #4',
-            description: 'Perform caregiving task #4 like assisting with walking or medication.',
-            date: Timestamp.fromDate(new Date()),
-            time: '02:00 PM',
-            completed: false,
-            priority: 'medium' as const,
-            createdAt: Timestamp.fromDate(new Date())
-          },
-          {
-            id: 'task-005',
-            uid: 'dev-user',
-            title: 'Care Task #5',
-            description: 'Perform caregiving task #5 like assisting with walking or medication.',
-            date: Timestamp.fromDate(new Date()),
-            time: '04:00 PM',
-            completed: false,
-            priority: 'high' as const,
-            createdAt: Timestamp.fromDate(new Date())
-          }
-        ];
-        console.log("Development mode, returning mock tasks, setting loading to false");
-        setLoading(false); // Stop spinner for dev data
-        return devTasks;
-      }
-      console.log("No current user, setting loading to false");
-      setLoading(false); // Stop spinner for no user
-      setTasks([]);
-      return [];
-    }
-
     try {
-      // DIRECT FIREBASE APPROACH - Using your code snippet pattern
+      console.log("Starting to fetch tasks - setting loading to true");
+      setLoading(true); // Start spinner
+      
+      if (!currentUser) {
+        // Return placeholder data when not authenticated (for development)
+        if (process.env.NODE_ENV === 'development') {
+          const devTasks = [
+            {
+              id: 'task-001',
+              uid: 'dev-user',
+              title: 'Care Task #1',
+              description: 'Perform caregiving task #1 like assisting with walking or medication.',
+              date: Timestamp.fromDate(new Date()),
+              time: '08:00 AM',
+              completed: false,
+              priority: 'low' as const,
+              createdAt: Timestamp.fromDate(new Date())
+            },
+            {
+              id: 'task-002',
+              uid: 'dev-user',
+              title: 'Care Task #2',
+              description: 'Perform caregiving task #2 like assisting with walking or medication.',
+              date: Timestamp.fromDate(new Date()),
+              time: '10:00 AM',
+              completed: false,
+              priority: 'medium' as const,
+              createdAt: Timestamp.fromDate(new Date())
+            },
+            {
+              id: 'task-003',
+              uid: 'dev-user',
+              title: 'Care Task #3',
+              description: 'Perform caregiving task #3 like assisting with walking or medication.',
+              date: Timestamp.fromDate(new Date()),
+              time: '12:00 PM',
+              completed: false,
+              priority: 'high' as const,
+              createdAt: Timestamp.fromDate(new Date())
+            },
+            {
+              id: 'task-004',
+              uid: 'dev-user',
+              title: 'Care Task #4',
+              description: 'Perform caregiving task #4 like assisting with walking or medication.',
+              date: Timestamp.fromDate(new Date()),
+              time: '02:00 PM',
+              completed: false,
+              priority: 'medium' as const,
+              createdAt: Timestamp.fromDate(new Date())
+            },
+            {
+              id: 'task-005',
+              uid: 'dev-user',
+              title: 'Care Task #5',
+              description: 'Perform caregiving task #5 like assisting with walking or medication.',
+              date: Timestamp.fromDate(new Date()),
+              time: '04:00 PM',
+              completed: false,
+              priority: 'high' as const,
+              createdAt: Timestamp.fromDate(new Date())
+            }
+          ];
+          console.log("Development mode, returning mock tasks, setting loading to false");
+          setLoading(false); // Stop spinner for dev data
+          return devTasks;
+        }
+        console.log("No current user, setting loading to false");
+        setLoading(false); // Stop spinner for no user
+        setTasks([]);
+        return [];
+      }
+
       console.log("Fetching tasks for user:", currentUser.uid);
       
-      // First get Firebase tasks directly
       try {
         // Create a query to filter by current user
         const taskQuery = query(
@@ -152,6 +150,7 @@ export const useTasks = () => {
           }
         } catch (dbError) {
           console.error('Error fetching tasks from database:', dbError);
+          // Even if PostgreSQL fetch fails, we still have Firebase tasks
         }
         
         // Combine tasks from both sources, removing duplicates by title
@@ -168,10 +167,17 @@ export const useTasks = () => {
       } catch (firestoreError) {
         console.error("Error fetching tasks from Firestore:", firestoreError);
         // If Firebase fetch fails, try the fallback method
-        const firebaseTasks = await getCareTasksByUser(currentUser.uid);
-        console.log("Used fallback method, setting loading to false");
-        setLoading(false); // Fallback method done, stop spinner
-        return firebaseTasks;
+        try {
+          const firebaseTasks = await getCareTasksByUser(currentUser.uid);
+          console.log("Used fallback method, setting loading to false");
+          setLoading(false); // Fallback method done, stop spinner
+          return firebaseTasks;
+        } catch (fallbackError) {
+          console.error("Fallback method also failed:", fallbackError);
+          setError('Failed to load tasks. Please try again later.');
+          setLoading(false); // Ensure loading is false even if fallback fails
+          return [];
+        }
       }
     } catch (error) {
       console.error('Error fetching tasks:', error);
@@ -330,6 +336,8 @@ export const useTasks = () => {
       setError('Failed to load tasks');
       console.log("Error in setup - setting loading to false");
       setLoading(false);
+      // Set empty tasks array to avoid showing stale data
+      setTasks([]);
     }
   }, [currentUser]);
 
@@ -588,10 +596,16 @@ export const useTasks = () => {
     refreshTasks: async () => {
       console.log("Refreshing tasks - setting loading to true");
       setLoading(true);
-      const tasksData = await fetchTasks();
-      setTasks(tasksData);
-      console.log("Tasks refreshed - setting loading to false");
-      setLoading(false);
+      try {
+        const tasksData = await fetchTasks();
+        setTasks(tasksData);
+        console.log("Tasks refreshed - setting loading to false");
+      } catch (error) {
+        console.error("Error refreshing tasks:", error);
+        setError('Failed to refresh tasks. Please try again.');
+      } finally {
+        setLoading(false);
+      }
     }
   };
 };
