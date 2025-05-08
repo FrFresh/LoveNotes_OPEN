@@ -14,6 +14,7 @@ import AuthPage from "@/pages/AuthPage";
 import SignupNew from "@/pages/signup-new";
 import Dashboard from "@/pages/dashboard-updated";
 import DashboardSimple from "@/pages/dashboard-simple";
+import DashboardRedesign from "@/pages/dashboard-redesign";
 import NewAppointment from "@/pages/appointments/new";
 import NotFound from "@/pages/not-found";
 import DashboardDev from "@/pages/dashboard-dev";
@@ -121,6 +122,11 @@ function AppRouter() {
         <Route path="/dashboard-simple" component={() => (
           <ProtectedRoute>
             <DashboardSimple />
+          </ProtectedRoute>
+        )} />
+        <Route path="/dashboard-redesign" component={() => (
+          <ProtectedRoute>
+            <DashboardRedesign />
           </ProtectedRoute>
         )} />
 
