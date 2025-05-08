@@ -34,7 +34,7 @@ const CareTaskModal: React.FC<CareTaskModalProps> = ({ isOpen, onClose }) => {
   const { addTask, refreshTasks } = useTasks();
   const { toast } = useToast();
   const { currentUser } = useAuth();
-  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isSaving, setIsSaving] = useState(false);
   
   const [formData, setFormData] = useState({
     title: '',
@@ -65,7 +65,7 @@ const CareTaskModal: React.FC<CareTaskModalProps> = ({ isOpen, onClose }) => {
       return;
     }
     
-    setIsSubmitting(true);
+    setIsSaving(true);
     
     try {
       console.log("Creating task from modal:", formData);
@@ -114,8 +114,8 @@ const CareTaskModal: React.FC<CareTaskModalProps> = ({ isOpen, onClose }) => {
           time: ''
         });
         
-        // Make sure submitting state is reset
-        setIsSubmitting(false);
+        // Make sure saving state is reset
+        setIsSaving(false);
         
         // Close modal
         onClose();
@@ -128,15 +128,15 @@ const CareTaskModal: React.FC<CareTaskModalProps> = ({ isOpen, onClose }) => {
         variant: "destructive"
       });
     } finally {
-      setIsSubmitting(false);
+      setIsSaving(false);
     }
   };
   
   // Handle dialog close properly
   const handleOpenChange = (open: boolean) => {
     if (!open) {
-      // Reset submission state when dialog is closed
-      setIsSubmitting(false);
+      // Reset saving state when dialog is closed
+      setIsSaving(false);
       onClose();
     }
   };
@@ -225,16 +225,16 @@ const CareTaskModal: React.FC<CareTaskModalProps> = ({ isOpen, onClose }) => {
             <Button 
               variant="outline" 
               type="button" 
-              disabled={isSubmitting}
+              disabled={isSaving}
               onClick={() => {
-                setIsSubmitting(false);
+                setIsSaving(false);
                 onClose();
               }}
             >
               Cancel
             </Button>
-            <Button type="submit" disabled={isSubmitting}>
-              {isSubmitting ? (
+            <Button type="submit" disabled={isSaving}>
+              {isSaving ? (
                 <>
                   <div className="mr-2 h-4 w-4 animate-spin rounded-full border-2 border-b-transparent"></div>
                   Saving...
