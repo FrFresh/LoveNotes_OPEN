@@ -4,43 +4,84 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Textarea } from '@/components/ui/textarea';
 import { CalendarClock, CheckSquare, ClipboardList, Plus, RefreshCcw } from 'lucide-react';
-import { format } from 'date-fns';
+import { format, parseISO } from 'date-fns';
+import { 
+  getCareTasks, 
+  getFamilyNotes, 
+  updateCareTask, 
+  saveFamilyNote, 
+  CareTask, 
+  FamilyNote 
+} from '@/lib/dummyDataInjector';
 
 export default function DashboardRedesign() {
   const { currentUser } = useAuth();
   const [greeting, setGreeting] = useState('');
   const [careCondition, setCareCondition] = useState('Stroke recovery and mobility support');
   
-  // Define types for our state
-  interface CareTask {
-    id: number;
+  // Dashboard specific state (converted from DummyDataInjector types)
+  interface DashboardCareTask {
+    id: string | number;
     title: string;
     priority: string;
     date: string;
+    completed?: boolean;
   }
   
-  interface FamilyNote {
-    id: number;
+  interface DashboardFamilyNote {
+    id: string | number;
     author: string;
     time: string;
     note: string;
   }
   
-  // Initialize with empty arrays but with proper types
-  const [careTasks, setCareTasks] = useState<CareTask[]>([]);
-  const [familyNotes, setFamilyNotes] = useState<FamilyNote[]>([]);
+  // Initialize with empty arrays
+  const [careTasks, setCareTasks] = useState<DashboardCareTask[]>([]);
+  const [familyNotes, setFamilyNotes] = useState<DashboardFamilyNote[]>([]);
   
-  // Load dummy care tasks and notes on dashboard mount
+  // Load dummy care tasks and notes from localStorage or injector
   useEffect(() => {
-    setCareTasks([
-      { id: 1, title: "Check blood pressure", priority: "High", date: "Today" },
-      { id: 2, title: "Stretching exercises", priority: "Medium", date: "Today" },
-    ]);
+    // Get tasks from localStorage
+    const storedTasks = getCareTasks();
+    if (storedTasks.length > 0) {
+      // Convert from CareTask type to DashboardCareTask type
+      const formattedTasks = storedTasks.map(task => ({
+        id: task.id,
+        title: task.title,
+        priority: task.priority,
+        date: task.dueDate,
+        completed: task.completed
+      }));
+      setCareTasks(formattedTasks);
+    } else {
+      // Fallback to hardcoded tasks
+      setCareTasks([
+        { id: 1, title: "Check blood pressure", priority: "High", date: "Today" },
+        { id: 2, title: "Stretching exercises", priority: "Medium", date: "Today" },
+      ]);
+    }
 
-    setFamilyNotes([
-      { id: 1, author: "Francis Rutledge III", time: "Today, 9:00 AM", note: "Remind mom to bring her insurance card." },
-      { id: 2, author: "Francis Rutledge III", time: "Yesterday, 6:45 PM", note: "Follow-up with speech therapist confirmed." },
-    ]);
+    // Get notes from localStorage
+    const storedNotes = getFamilyNotes();
+    if (storedNotes.length > 0) {
+      // Convert from FamilyNote type to DashboardFamilyNote type
+      const formattedNotes = storedNotes.map(note => {
+        const date = parseISO(note.timestamp);
+        return {
+          id: note.id,
+          author: note.author,
+          time: format(date, 'MMM d, h:mm a'),
+          note: note.message
+        };
+      });
+      setFamilyNotes(formattedNotes);
+    } else {
+      // Fallback to hardcoded notes
+      setFamilyNotes([
+        { id: 1, author: "Francis Rutledge III", time: "Today, 9:00 AM", note: "Remind mom to bring her insurance card." },
+        { id: 2, author: "Francis Rutledge III", time: "Yesterday, 6:45 PM", note: "Follow-up with speech therapist confirmed." },
+      ]);
+    }
   }, []);
 
   // Define interface for appointments
@@ -109,14 +150,29 @@ export default function DashboardRedesign() {
   const handleAddNote = () => {
     if (!newNote.trim()) return;
     
+    // Create a dashboard-formatted note
     const newNoteObj = {
-      id: Date.now(),
+      id: `note-${Date.now()}`,
       author: currentUser?.displayName || 'Francis Rutledge III',
       time: `Today, ${format(new Date(), 'h:mm a')}`,
       note: newNote
     };
     
+    // Update local state
     setFamilyNotes([newNoteObj, ...familyNotes]);
+    
+    // Also save to localStorage via our utility function
+    const storageNote: FamilyNote = {
+      id: newNoteObj.id as string,
+      author: newNoteObj.author,
+      timestamp: new Date().toISOString(),
+      message: newNote
+    };
+    
+    // Save to localStorage
+    saveFamilyNote(storageNote);
+    
+    // Clear the input
     setNewNote('');
   };
 
@@ -259,7 +315,24 @@ export default function DashboardRedesign() {
                       <div className="flex items-center">
                         <input 
                           type="checkbox" 
-                          className="h-5 w-5 rounded border-gray-300 text-teal-600 focus:ring-teal-600" 
+                          className="h-5 w-5 rounded border-gray-300 text-teal-600 focus:ring-teal-600"
+                          checked={task.completed || false}
+                          onChange={() => {
+                            // Create an updated list of tasks with this one toggled
+                            const updatedTasks = careTasks.map(t => 
+                              t.id === task.id 
+                                ? {...t, completed: !t.completed} 
+                                : t
+                            );
+                            
+                            // Update the local state
+                            setCareTasks(updatedTasks);
+                            
+                            // Also update in localStorage if it has a string ID (from our data store)
+                            if (typeof task.id === 'string') {
+                              updateCareTask(task.id, { completed: !task.completed });
+                            }
+                          }}
                         />
                         <div className="ml-3">
                           <p className="font-medium">{task.title}</p>
