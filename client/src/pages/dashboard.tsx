@@ -48,6 +48,7 @@ import CareTaskList from "@/components/CareTaskList";
 import SkeletonTaskCard from "@/components/SkeletonTaskCard";
 import SkeletonNoteCard from "@/components/SkeletonNoteCard";
 import DashboardHeader from "@/components/DashboardHeader";
+import DailyCareTasks from "@/components/DailyCareTasks";
 import MotionWrapper from "@/components/ui/motion-wrapper";
 
 const Dashboard = () => {
@@ -319,139 +320,7 @@ const Dashboard = () => {
           
           {/* 2. Daily Care Tasks Section */}
           <MotionWrapper variant="fade" delay={0.2} className="lg:col-span-1">
-            <Card className="border-t-4 border-t-brand shadow-md hover:shadow-lg transition-shadow duration-300">
-              <CardHeader className="pb-2">
-                <CardTitle className="text-lg font-bold flex items-center">
-                  <CheckIcon className="h-5 w-5 mr-2 text-brand" />
-                  Daily Care Tasks
-                </CardTitle>
-                <CardDescription>
-                  Track your caregiving activities
-                </CardDescription>
-              </CardHeader>
-              <CardContent>
-              {tasksError ? (
-                <div className="text-center py-4 text-red-500">
-                  <p>{tasksError}</p>
-                  <Button variant="outline" size="sm" className="mt-2">
-                    Retry
-                  </Button>
-                </div>
-              ) : (
-                <>
-                  <div className="space-y-4">
-                    <CareTaskList 
-                      tasks={tasks}
-                      loading={tasksLoading}
-                      onComplete={(id) => {
-                        const task = tasks.find(t => t.id === id);
-                        if (task) {
-                          handleToggleTask(id, task.completed);
-                        }
-                      }}
-                      onDelete={(id) => {
-                        // Find the task title for a better toast message
-                        const taskToDelete = tasks.find(t => t.id === id);
-                        const taskTitle = taskToDelete?.title || "Care task";
-                        
-                        // Start the delete process which handles the animation
-                        deleteTask(id);
-                        
-                        // Show toast after a short delay to match animation timing
-                        setTimeout(() => {
-                          toast({
-                            title: "Task deleted",
-                            description: `"${taskTitle}" has been removed`,
-                          });
-                        }, 300);
-                      }}
-                      onArchive={(id) => {
-                        archiveTask(id);
-                        toast({
-                          title: "Task archived",
-                          description: "Care task has been archived",
-                        });
-                      }}
-                    />
-                    
-                    {/* Add Task Form */}
-                    {addingTask && (
-                      <div className="border border-gray-200 rounded-md p-3 bg-white">
-                        <h4 className="text-sm font-medium mb-2">Add New Task</h4>
-                        <div className="space-y-3">
-                          <div>
-                            <label htmlFor="task-title" className="block text-xs text-gray-700 mb-1">
-                              Task Title
-                            </label>
-                            <input
-                              type="text"
-                              id="task-title"
-                              className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
-                              value={newTaskTitle}
-                              onChange={e => setNewTaskTitle(e.target.value)}
-                              placeholder="Enter task title"
-                            />
-                          </div>
-                          <div>
-                            <label htmlFor="task-priority" className="block text-xs text-gray-700 mb-1">
-                              Priority
-                            </label>
-                            <select
-                              id="task-priority"
-                              className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
-                              value={newTaskPriority}
-                              onChange={e => setNewTaskPriority(e.target.value as any)}
-                            >
-                              <option value="high">High</option>
-                              <option value="medium">Medium</option>
-                              <option value="low">Low</option>
-                            </select>
-                          </div>
-                          <div className="flex space-x-2">
-                            <Button 
-                              size="sm" 
-                              variant="default"
-                              className="w-full"
-                              disabled={!newTaskTitle.trim() || savingTask}
-                              onClick={handleAddTask}
-                            >
-                              {savingTask ? (
-                                <>
-                                  <span className="mr-2 h-4 w-4 animate-spin rounded-full border-b-2 border-white"></span>
-                                  Saving...
-                                </>
-                              ) : (
-                                "Save Task"
-                              )}
-                            </Button>
-                            <Button 
-                              size="sm" 
-                              variant="outline"
-                              className="w-full"
-                              onClick={() => setAddingTask(false)}
-                            >
-                              Cancel
-                            </Button>
-                          </div>
-                        </div>
-                      </div>
-                    )}
-                  </div>
-                  
-                  {!addingTask && (
-                    <Button 
-                      variant="outline" 
-                      className="mt-4 w-full"
-                      onClick={() => setAddingTask(true)}
-                    >
-                      <PlusIcon className="mr-2 h-4 w-4" />
-                      Add Care Task
-                    </Button>
-                  )}
-                </>
-              )}
-            </CardContent>
-          </Card>
+            <DailyCareTasks />
           </MotionWrapper>
           
           {/* 3. Family Notes/Updates Section */}

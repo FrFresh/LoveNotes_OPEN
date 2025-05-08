@@ -13,6 +13,7 @@ import Onboarding from "@/pages/Onboarding";
 import AuthPage from "@/pages/AuthPage";
 import SignupNew from "@/pages/signup-new";
 import Dashboard from "@/pages/dashboard-updated";
+import DashboardSimple from "@/pages/dashboard-simple";
 import NewAppointment from "@/pages/appointments/new";
 import NotFound from "@/pages/not-found";
 import DashboardDev from "@/pages/dashboard-dev";
@@ -116,6 +117,11 @@ function AppRouter() {
           <>
             <DashboardDev />
           </>
+        )} />
+        <Route path="/dashboard-simple" component={() => (
+          <ProtectedRoute>
+            <DashboardSimple />
+          </ProtectedRoute>
         )} />
 
         {/* 404 Not Found */}
