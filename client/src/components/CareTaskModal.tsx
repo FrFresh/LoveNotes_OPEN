@@ -104,19 +104,22 @@ const CareTaskModal: React.FC<CareTaskModalProps> = ({ isOpen, onClose }) => {
       } catch (refreshError) {
         console.error("Error refreshing tasks after creation:", refreshError);
         // Continue with modal close even if refresh fails
+      } finally {
+        // Reset form
+        setFormData({
+          title: '',
+          description: '',
+          priority: 'medium',
+          date: new Date().toISOString().split('T')[0],
+          time: ''
+        });
+        
+        // Make sure submitting state is reset
+        setIsSubmitting(false);
+        
+        // Close modal
+        onClose();
       }
-      
-      // Reset form
-      setFormData({
-        title: '',
-        description: '',
-        priority: 'medium',
-        date: new Date().toISOString().split('T')[0],
-        time: ''
-      });
-      
-      // Close modal
-      onClose();
     } catch (error) {
       console.error('Error creating task:', error);
       toast({
@@ -129,8 +132,17 @@ const CareTaskModal: React.FC<CareTaskModalProps> = ({ isOpen, onClose }) => {
     }
   };
   
+  // Handle dialog close properly
+  const handleOpenChange = (open: boolean) => {
+    if (!open) {
+      // Reset submission state when dialog is closed
+      setIsSubmitting(false);
+      onClose();
+    }
+  };
+
   return (
-    <Dialog open={isOpen} onOpenChange={onClose}>
+    <Dialog open={isOpen} onOpenChange={handleOpenChange}>
       <DialogContent className="sm:max-w-[500px]">
         <DialogHeader>
           <DialogTitle className="text-xl font-semibold">Add Care Task</DialogTitle>
@@ -210,9 +222,17 @@ const CareTaskModal: React.FC<CareTaskModalProps> = ({ isOpen, onClose }) => {
           </div>
           
           <DialogFooter>
-            <DialogClose asChild>
-              <Button variant="outline" type="button" disabled={isSubmitting}>Cancel</Button>
-            </DialogClose>
+            <Button 
+              variant="outline" 
+              type="button" 
+              disabled={isSubmitting}
+              onClick={() => {
+                setIsSubmitting(false);
+                onClose();
+              }}
+            >
+              Cancel
+            </Button>
             <Button type="submit" disabled={isSubmitting}>
               {isSubmitting ? (
                 <>
