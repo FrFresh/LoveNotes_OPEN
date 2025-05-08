@@ -11,34 +11,50 @@ export default function DashboardRedesign() {
   const [greeting, setGreeting] = useState('');
   const [careCondition, setCareCondition] = useState('Stroke recovery and mobility support');
   
-  // Sample data for care tasks
-  const [careTasks, setCareTasks] = useState([
-    {
-      id: 1,
-      title: "Check blood pressure",
-      priority: "High",
-      date: "Today",
-    },
-    {
-      id: 2,
-      title: "Stretching exercises",
-      priority: "Medium",
-      date: "Today",
-    },
-  ]);
+  // Define types for our state
+  interface CareTask {
+    id: number;
+    title: string;
+    priority: string;
+    date: string;
+  }
+  
+  interface FamilyNote {
+    id: number;
+    author: string;
+    time: string;
+    note: string;
+  }
+  
+  // Initialize with empty arrays but with proper types
+  const [careTasks, setCareTasks] = useState<CareTask[]>([]);
+  const [familyNotes, setFamilyNotes] = useState<FamilyNote[]>([]);
+  
+  // Load dummy care tasks and notes on dashboard mount
+  useEffect(() => {
+    setCareTasks([
+      { id: 1, title: "Check blood pressure", priority: "High", date: "Today" },
+      { id: 2, title: "Stretching exercises", priority: "Medium", date: "Today" },
+    ]);
 
-  // Sample data for family notes
-  const [familyNotes, setFamilyNotes] = useState([
-    {
-      id: 1,
-      author: "Francis Rutledge III",
-      time: "Today, 9:00 AM",
-      note: "Remind mom to bring her insurance card.",
-    },
-  ]);
+    setFamilyNotes([
+      { id: 1, author: "Francis Rutledge III", time: "Today, 9:00 AM", note: "Remind mom to bring her insurance card." },
+      { id: 2, author: "Francis Rutledge III", time: "Yesterday, 6:45 PM", note: "Follow-up with speech therapist confirmed." },
+    ]);
+  }, []);
 
+  // Define interface for appointments
+  interface Appointment {
+    id: string;
+    title: string;
+    date: Date;
+    time: string;
+    location: string;
+    description: string;
+  }
+  
   // Sample data for appointments
-  const [appointments, setAppointments] = useState([
+  const [appointments, setAppointments] = useState<Appointment[]>([
     {
       id: "apt-001",
       title: "Cardiology",
@@ -236,9 +252,9 @@ export default function DashboardRedesign() {
             <CardContent>
               <p className="text-sm text-gray-500">Track your caregiving activities</p>
               
-              {showTasks ? (
-                <div className="mt-4 space-y-3">
-                  {careTasks.map((task) => (
+              <div className="mt-4 space-y-3">
+                {careTasks.length > 0 ? (
+                  careTasks.map(task => (
                     <div key={task.id} className="flex items-center justify-between p-3 border rounded-md">
                       <div className="flex items-center">
                         <input 
@@ -258,13 +274,13 @@ export default function DashboardRedesign() {
                         {task.priority}
                       </span>
                     </div>
-                  ))}
-                </div>
-              ) : (
-                <div className="mt-6 text-center py-12">
-                  <p className="text-gray-500 mb-2">No tasks found. Create a new task to get started.</p>
-                </div>
-              )}
+                  ))
+                ) : (
+                  <div className="mt-6 text-center py-12">
+                    <p className="text-gray-500 mb-2">No tasks found. Create a new task to get started.</p>
+                  </div>
+                )}
+              </div>
               
               <div className="mt-4">
                 <Button 
