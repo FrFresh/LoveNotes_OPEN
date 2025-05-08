@@ -22,6 +22,7 @@ import Features from "@/pages/features";
 import HowItWorks from "@/pages/how-it-works";
 import About from "@/pages/about";
 import Testimonials from "@/pages/testimonials";
+import StartDiscussion from "@/pages/start-discussion";
 
 // This component is used to highlight active links in the navbar
 const ActiveNavigation = () => {
@@ -127,6 +128,13 @@ function AppRouter() {
         <Route path="/dashboard-redesign" component={() => (
           <ProtectedRoute>
             <DashboardRedesign />
+          </ProtectedRoute>
+        )} />
+        <Route path="/start-discussion" component={() => (
+          <ProtectedRoute>
+            <ActiveNavigation />
+            <StartDiscussion />
+            <Footer />
           </ProtectedRoute>
         )} />
 
