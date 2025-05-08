@@ -68,8 +68,6 @@ const CareTaskModal: React.FC<CareTaskModalProps> = ({ isOpen, onClose }) => {
     setIsSaving(true);
     
     try {
-      console.log("Creating task from modal:", formData);
-      
       // Convert date string to Date and then to Timestamp
       const dateObj = new Date(formData.date);
       const timestamp = Timestamp.fromDate(dateObj);
@@ -79,7 +77,7 @@ const CareTaskModal: React.FC<CareTaskModalProps> = ({ isOpen, onClose }) => {
         throw new Error("You must be logged in to create tasks");
       }
       
-      // Using direct Firebase method as in your code snippet
+      // Using direct Firebase method
       await addDoc(collection(db, "careTasks"), {
         title: formData.title,
         description: formData.description,
@@ -92,34 +90,26 @@ const CareTaskModal: React.FC<CareTaskModalProps> = ({ isOpen, onClose }) => {
         updatedAt: Timestamp.now()
       });
       
-      // Task created successfully
+      // Reset form
+      setFormData({
+        title: '',
+        description: '',
+        priority: 'medium',
+        date: new Date().toISOString().split('T')[0],
+        time: ''
+      });
+      
+      // Refresh tasks list
+      refreshTasks();
+      
+      // Close modal
+      onClose();
+      
+      // Show success toast
       toast({
         title: "Success",
         description: "Care task created successfully",
       });
-      
-      try {
-        // Update tasks list immediately for UI animation
-        await refreshTasks();
-      } catch (refreshError) {
-        console.error("Error refreshing tasks after creation:", refreshError);
-        // Continue with modal close even if refresh fails
-      } finally {
-        // Reset form
-        setFormData({
-          title: '',
-          description: '',
-          priority: 'medium',
-          date: new Date().toISOString().split('T')[0],
-          time: ''
-        });
-        
-        // Make sure saving state is reset
-        setIsSaving(false);
-        
-        // Close modal
-        onClose();
-      }
     } catch (error) {
       console.error('Error creating task:', error);
       toast({
@@ -234,14 +224,7 @@ const CareTaskModal: React.FC<CareTaskModalProps> = ({ isOpen, onClose }) => {
               Cancel
             </Button>
             <Button type="submit" disabled={isSaving}>
-              {isSaving ? (
-                <>
-                  <div className="mr-2 h-4 w-4 animate-spin rounded-full border-2 border-b-transparent"></div>
-                  Saving...
-                </>
-              ) : (
-                'Create Task'
-              )}
+              {isSaving ? "Saving..." : "Create Task"}
             </Button>
           </DialogFooter>
         </form>
