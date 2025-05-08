@@ -1,56 +1,153 @@
-import React from "react";
-import DailyCareTasks from "@/components/DailyCareTasks";
-import { useAuth } from "@/context/AuthContext";
-import { useLocation } from "wouter";
-import { Button } from "@/components/ui/button";
-import { logoutUser } from "@/lib/auth";
-import { useToast } from "@/hooks/use-toast";
+import { useEffect, useState } from 'react';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import DailyCareTasks from '@/components/DailyCareTasks';
+import FamilyNotes from '@/components/FamilyNotes';
+import { useAuth } from '@/context/AuthContext';
+import { format } from 'date-fns';
+import { useToast } from '@/hooks/use-toast';
+// Custom calendar styling
+import FullCalendar from '@fullcalendar/react';
+import dayGridPlugin from '@fullcalendar/daygrid';
 
-const DashboardSimple = () => {
+// Sample appointments data
+const sampleAppointments = [
+  {
+    id: 'appt-1',
+    title: 'Dr. Smith - Checkup',
+    date: new Date('2025-05-10T10:00:00'),
+    allDay: false,
+    backgroundColor: '#00796B',
+    borderColor: '#00796B'
+  },
+  {
+    id: 'appt-2',
+    title: 'Physical Therapy',
+    date: new Date('2025-05-12T14:30:00'),
+    allDay: false,
+    backgroundColor: '#7E57C2',
+    borderColor: '#7E57C2'
+  },
+  {
+    id: 'appt-3',
+    title: 'Neurologist Appointment',
+    date: new Date('2025-05-15T11:00:00'),
+    allDay: false,
+    backgroundColor: '#EF5350',
+    borderColor: '#EF5350'
+  }
+];
+
+export default function DashboardSimple() {
   const { currentUser } = useAuth();
   const { toast } = useToast();
-  const [, navigate] = useLocation();
+  const [appointments, setAppointments] = useState(sampleAppointments);
+  const [activeTab, setActiveTab] = useState('overview');
+  const [greeting, setGreeting] = useState('');
 
-  const handleLogout = async () => {
-    try {
-      await logoutUser();
-      navigate("/");
-      toast({
-        title: "Logged out",
-        description: "You have been successfully logged out",
-      });
-    } catch (error) {
-      toast({
-        title: "Error",
-        description: "Failed to log out. Please try again.",
-        variant: "destructive",
-      });
+  // Set greeting based on time of day
+  useEffect(() => {
+    const currentHour = new Date().getHours();
+    let newGreeting = '';
+    
+    if (currentHour < 12) {
+      newGreeting = 'Good morning';
+    } else if (currentHour < 18) {
+      newGreeting = 'Good afternoon';
+    } else {
+      newGreeting = 'Good evening';
     }
-  };
+    
+    setGreeting(newGreeting);
+  }, []);
 
   return (
-    <div className="min-h-screen bg-gray-100">
-      {/* Simple Header */}
-      <header className="bg-white shadow">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex justify-between items-center">
-          <h1 className="text-2xl font-semibold text-primary">With Love</h1>
-          <Button onClick={handleLogout}>Sign Out</Button>
-        </div>
-      </header>
+    <div className="container mx-auto px-4 py-8 max-w-7xl">
+      {/* Header */}
+      <div className="mb-8">
+        <h1 className="text-3xl font-bold mb-2">
+          {greeting}, {currentUser?.displayName || 'Caregiver'}
+        </h1>
+        <p className="text-muted-foreground">
+          Today is {format(new Date(), 'EEEE, MMMM d, yyyy')}
+        </p>
+      </div>
 
-      {/* Main Content */}
-      <main className="max-w-4xl mx-auto px-4 py-8">
-        <h2 className="text-2xl font-bold mb-6">Caregiver Dashboard</h2>
-        
-        <div className="grid grid-cols-1 gap-8">
-          {/* Daily Care Tasks Section */}
-          <div>
-            <DailyCareTasks />
+      {/* Main Dashboard Content */}
+      <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
+        <TabsList className="grid grid-cols-3 w-full max-w-md mb-4">
+          <TabsTrigger value="overview">Overview</TabsTrigger>
+          <TabsTrigger value="appointments">Appointments</TabsTrigger>
+          <TabsTrigger value="tasks">Tasks</TabsTrigger>
+        </TabsList>
+
+        {/* Overview Tab - Shows all sections */}
+        <TabsContent value="overview" className="space-y-6">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            {/* Left Column */}
+            <div className="space-y-6">
+              <Card className="overflow-hidden">
+                <CardHeader className="bg-cyan-50 pb-2">
+                  <CardTitle className="text-xl">Upcoming Appointments</CardTitle>
+                </CardHeader>
+                <CardContent className="pt-6">
+                  {appointments.length === 0 ? (
+                    <p className="text-center text-muted-foreground py-4">No upcoming appointments.</p>
+                  ) : (
+                    <div className="space-y-3">
+                      {appointments.slice(0, 3).map(appointment => (
+                        <div key={appointment.id} className="flex items-center p-3 border rounded-md">
+                          <div className="w-2 h-12 rounded-full bg-primary mr-4"></div>
+                          <div className="flex-1">
+                            <h4 className="font-medium">{appointment.title}</h4>
+                            <p className="text-sm text-muted-foreground">
+                              {format(appointment.date, 'MMM d, yyyy - h:mm a')}
+                            </p>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </CardContent>
+              </Card>
+
+              <DailyCareTasks />
+            </div>
+
+            {/* Right Column */}
+            <div>
+              <FamilyNotes />
+            </div>
           </div>
-        </div>
-      </main>
+        </TabsContent>
+
+        {/* Appointments Tab */}
+        <TabsContent value="appointments">
+          <Card>
+            <CardHeader>
+              <CardTitle>Calendar</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <FullCalendar
+                plugins={[dayGridPlugin]}
+                initialView="dayGridMonth"
+                events={appointments}
+                height="auto"
+                headerToolbar={{
+                  left: 'prev,next today',
+                  center: 'title',
+                  right: 'dayGridMonth,dayGridWeek'
+                }}
+              />
+            </CardContent>
+          </Card>
+        </TabsContent>
+
+        {/* Tasks Tab */}
+        <TabsContent value="tasks">
+          <DailyCareTasks />
+        </TabsContent>
+      </Tabs>
     </div>
   );
-};
-
-export default DashboardSimple;
+}
