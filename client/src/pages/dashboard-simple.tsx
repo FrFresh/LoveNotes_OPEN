@@ -3,6 +3,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import DailyCareTasks from '@/components/DailyCareTasks';
 import FamilyNotes from '@/components/FamilyNotes';
+import CarePhotoGallery from '@/components/CarePhotoGallery';
 import { useAuth } from '@/context/AuthContext';
 import { format } from 'date-fns';
 import { useToast } from '@/hooks/use-toast';
@@ -115,8 +116,9 @@ export default function DashboardSimple() {
             </div>
 
             {/* Right Column */}
-            <div>
+            <div className="space-y-6">
               <FamilyNotes />
+              <CarePhotoGallery />
             </div>
           </div>
         </TabsContent>
