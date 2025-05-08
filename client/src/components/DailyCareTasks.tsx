@@ -71,7 +71,6 @@ export default function DailyCareTasks() {
         title: newTask,
         priority,
         completed: false,
-        uid: currentUser?.uid || 'sample-user-1',
         createdAt: new Date(),
         date: new Date(),
         time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
