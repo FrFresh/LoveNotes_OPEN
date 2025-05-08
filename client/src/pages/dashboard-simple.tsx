@@ -84,7 +84,8 @@ export default function DashboardSimple() {
 
         {/* Overview Tab - Shows all sections */}
         <TabsContent value="overview" className="space-y-6">
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          {/* Main two-column grid */}
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
             {/* Left Column */}
             <div className="space-y-6">
               <Card className="overflow-hidden">
@@ -118,9 +119,11 @@ export default function DashboardSimple() {
             {/* Right Column */}
             <div className="space-y-6">
               <FamilyNotes />
-              <CarePhotoGallery />
             </div>
           </div>
+          
+          {/* Full-width Photo Gallery */}
+          <CarePhotoGallery />
         </TabsContent>
 
         {/* Appointments Tab */}
