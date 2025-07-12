@@ -10,6 +10,7 @@ import {
   getFamilyNotes, 
   updateCareTask, 
   saveFamilyNote, 
+  saveCareTask,
   CareTask, 
   FamilyNote 
 } from '@/lib/dummyDataInjector';
@@ -140,6 +141,49 @@ export default function DashboardRedesign() {
     console.log('Opening add task modal');
   };
 
+  // Handle generate task from plan
+  const handleGenerateTaskFromPlan = () => {
+    // Generate a new care task based on predefined care plans
+    const carePlans = [
+      { title: "Physical therapy exercises", priority: "High", type: "Mobility" },
+      { title: "Medication reminder check", priority: "High", type: "Medical" },
+      { title: "Daily vitals monitoring", priority: "Medium", type: "Health" },
+      { title: "Social engagement activity", priority: "Medium", type: "Wellness" },
+      { title: "Nutrition tracking", priority: "Low", type: "Diet" },
+      { title: "Hydration reminder", priority: "Medium", type: "Health" },
+      { title: "Speech therapy practice", priority: "High", type: "Therapy" },
+      { title: "Cognitive exercises", priority: "Medium", type: "Mental Health" }
+    ];
+
+    // Randomly select a care plan task
+    const randomTask = carePlans[Math.floor(Math.random() * carePlans.length)];
+    
+    const newGeneratedTask = {
+      id: `generated-task-${Date.now()}`,
+      title: randomTask.title,
+      priority: randomTask.priority,
+      date: "Today",
+      completed: false
+    };
+
+    // Add to local state
+    setCareTasks([newGeneratedTask, ...careTasks]);
+
+    // Save to localStorage
+    const storageTask: CareTask = {
+      id: newGeneratedTask.id,
+      title: newGeneratedTask.title,
+      dueDate: new Date().toISOString().split('T')[0], // Today's date in YYYY-MM-DD format
+      priority: newGeneratedTask.priority as "High" | "Medium" | "Low",
+      completed: false
+    };
+
+    // Save to localStorage using our utility
+    saveCareTask(storageTask);
+
+    console.log(`Generated task from care plan: ${randomTask.title}`);
+  };
+
   // Handle add appointment
   const handleAddAppointment = () => {
     // This would open an appointment modal in a real implementation
@@ -231,6 +275,10 @@ export default function DashboardRedesign() {
           <Button onClick={handleAddTask} className="bg-teal-600 hover:bg-teal-700">
             <Plus className="w-4 h-4 mr-2" />
             Add Care Task
+          </Button>
+          <Button onClick={handleGenerateTaskFromPlan} className="bg-green-600 hover:bg-green-700">
+            <RefreshCcw className="w-4 h-4 mr-2" />
+            Generate Task from Plan
           </Button>
           <Button onClick={handleAddAppointment} className="bg-teal-600 hover:bg-teal-700">
             <Plus className="w-4 h-4 mr-2" />
